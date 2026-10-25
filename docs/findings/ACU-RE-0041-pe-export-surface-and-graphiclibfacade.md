@@ -70,11 +70,17 @@ none had a name. `GetSP` is 4 bytes and decompiles to `return &retaddr` (`mov ra
 is 4 bytes and returns `rbp`. The pair is literal stack/base-pointer accessors on the buffer
 synchronisation facade.
 
-**O3 — The vftable is confirmed three ways.** `??_7GraphicLibFacade@scimitar@@6B@` is at
-`0x30188b0`; the qword at `vf-8` is `0x1408085e0` (the MSVC RTTI/COL pointer, so the symbol points
-at the first *slot*); and `sub_1CBC660` stores `&unk_30188B0` into the object at `0x1cbc6c0`.
-Slots read from the image: `+0x00 -> 0x1cbc660`, `+0x08 -> 0x28f566c`, `+0x10 -> 0x28f566c`, then
-null.
+**O3 — The vftable is confirmed by the export symbol and by a decompile that writes it.**
+`??_7GraphicLibFacade@scimitar@@6B@` is at `0x30188b0`, and `sub_1CBC660` stores `&unk_30188B0`
+into the object at `0x1cbc6c0`. Slots read from the image: `+0x00 -> 0x1cbc660`,
+`+0x08 -> 0x28f566c`, `+0x10 -> 0x28f566c`, then a null.
+
+**Correction (ACU-RE-0042).** An earlier draft called the qword at `vf-8` (`0x1408085e0`) an
+"RTTI/COL pointer". It is not: RVA `0x8085e0` is inside `.text`, and a Complete Object Locator
+always lives in `.rdata`. It is the preceding table's last slot. **RTTI is absent for engine
+classes**, as the hand-off §10.6 states, and the registry evidence has been corrected.
+Independently, ACU-RE-0042 O4 shows that in this binary vtables are packed back-to-back with no
+terminator, so "then a null" is consistent with a 3-slot class but is not itself proof of the end.
 
 **O4 — Slot 0 is the MSVC deleting destructor.** `sub_1CBC660` tests `flags & 2`, walks back
 `*(int*)(this-8)` elements restoring the vftable, calls `sub_28F6958` when deleting, and returns

@@ -53,8 +53,22 @@ def parse(image_path):
         if b == 0 and e == 0 and u == 0:
             continue
         flags = data[u] >> 3 if 0 <= u < len(data) else 0
-        entries.append({"i": i, "begin": b, "end": e, "unwind": u, "flags": flags,
-                        "chain": bool(flags & UNW_FLAG_CHAININFO)})
+        en = {"i": i, "begin": b, "end": e, "unwind": u, "flags": flags,
+              "chain": bool(flags & UNW_FLAG_CHAININFO), "parent": None,
+              "sp": data[u + 1] if 0 <= u < len(data) - 3 else 0,
+              "cc": data[u + 2] if 0 <= u < len(data) - 3 else 0}
+        if en["chain"] and 0 <= u < len(data) - 4:
+            # UNWIND_INFO: 4-byte header, then CountOfCodes 2-byte codes padded to
+            # 4-byte alignment, then the chained RUNTIME_FUNCTION triple.
+            count = data[u + 2]
+            poff = u + 4 + 2 * count + (2 if count & 1 else 0)
+            if poff + 12 <= len(data):
+                pb, pe, pu = struct.unpack_from("<3I", data, poff)
+                if pb < pe and pb < IMAGE_SIZE and pe <= IMAGE_SIZE:
+                    psp = data[pu + 1] if 0 <= pu < len(data) - 3 else 0
+                    pcc = data[pu + 2] if 0 <= pu < len(data) - 3 else 0
+                    en["parent"] = (pb, pe, pu, psp, pcc)
+        entries.append(en)
     return entries
 
 
@@ -109,6 +123,30 @@ def reconcile(entries, funcs):
     plain_outside = [en for en in only_plain if idb_container(en["begin"]) is None]
     chain_inside = [en for en in only_chain if idb_container(en["begin"]) is not None]
     chain_outside = [en for en in only_chain if idb_container(en["begin"]) is None]
+
+    # A chained entry names its parent function. If the parent start is outside
+    # every IDB function too, the whole function is missing, not just a fragment.
+    parents_parsed = sum(1 for en in only_chain if en.get("parent"))
+    parent_outside = {}
+    for en in only_chain:
+        p = en.get("parent")
+        if p and idb_container(p[0]) is None:
+            parent_outside.setdefault(p[0], p)
+
+    # Every function start the IDB lacks, with the .pdata end as its bound.
+    # A real function start has SizeOfProlog > 0 or unwind codes (baseline: only
+    # 13 of 159,859 IDB-confirmed starts have both 0). A parent chained from a
+    # record with neither is a split region, not a function start.
+    missing = {}
+    for en in plain_outside:
+        missing.setdefault(en["begin"], {"end": en["end"], "sp": en["sp"], "cc": en["cc"],
+                                         "chain": False})
+    for begin, p in parent_outside.items():
+        # A chained parent with no prologue and no unwind codes is a split
+        # region, not a function start (baseline: 13/159,859 real starts).
+        if p[3] or p[4]:
+            missing.setdefault(begin, {"end": p[1], "sp": p[3], "cc": p[4], "chain": True})
+    missing_outside_parents_only = len(missing) - len(plain_outside)
 
     # Sorted pdata ranges, to test whether an IDB start sits inside a real
     # function (a boundary disagreement rather than a missing unwind record).
@@ -172,6 +210,10 @@ def reconcile(entries, funcs):
         "pdata_only_plain_outside_any_idb_function": len(plain_outside),
         "pdata_only_chain_inside_idb_function": len(chain_inside),
         "pdata_only_chain_outside_any_idb_function": len(chain_outside),
+        "chain_entries_with_parsed_parent": parents_parsed,
+        "missing_parent_starts_outside_idb": len(parent_outside),
+        "missing_function_starts_total": len(missing),
+        "missing_starts_not_from_plain_entries": missing_outside_parents_only,
         "idb_functions": len(funcs),
         "idb_matched": len(matched_plain) + len(matched_chain),
         "idb_no_unwind": len(idb_no_unwind),
@@ -188,6 +230,7 @@ def reconcile(entries, funcs):
         "_frameless": frameless,
         "_thunk": thunk,
         "_bad": bad,
+        "_missing": missing,
     }
 
 
@@ -230,6 +273,14 @@ def main():
         return
     res = reconcile(entries, funcs)
     summary = {k: v for k, v in res.items() if not k.startswith("_")}
+    batch_path = r"local\symbols\define-batch.jsonl"
+    with open(batch_path, "w", encoding="utf-8", newline="\n") as fh:
+        for begin, v in sorted(res["_missing"].items()):
+            fh.write(json.dumps({"addr": "0x%x" % begin, "end": "0x%x" % v["end"],
+                                 "chain_parent": v["chain"], "size_of_prolog": v["sp"],
+                                 "count_of_codes": v["cc"]}) + "\n")
+    summary["define_batch"] = batch_path
+    summary["define_batch_rows"] = len(res["_missing"])
     summary["pdata_declared_entries"] = PDATA_SIZE // 12
     summary["image"] = os.path.abspath(ARGS.image)
     summary["functions_source"] = os.path.abspath(ARGS.functions)

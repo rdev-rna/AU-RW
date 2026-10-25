@@ -54,7 +54,8 @@ CPP = {
 VFTABLE_RVA = 0x30188B0
 VFTABLE_ALIAS = "??_7GraphicLibFacade@scimitar@@6B@"
 VFTABLE_EVIDENCE = ("export %s @ RVA 0x%08x (PE export dir RVA 0x7549148, ACU.exe sha256 %s); "
-                    "COL/RTTI pointer at vf-8 = 0x1408085e0; sub_1CBC660 stores &vftable at 0x1cbc6c0")
+                    "acu_gfx_facade_impl_deleting_destructor (sub_1CBC660) stores &vftable at "
+                    "0x1cbc6c0. No RTTI: the qword at vf-8 is a .text code pointer (ACU-RE-0042 O5)")
 
 # slot offset -> (target rva, note). Read from the image: 3 slots then a null.
 SLOTS = [
