@@ -19,18 +19,18 @@ Two exports from one saved DB are byte-identical, so a difference always means t
 
 | Item | Value |
 |---|---|
-| Snapshot | 2026-10-25 18:15, ACU-RE-0043 batch applied |
-| IDB sha256 | `871d5612fab2ae61f6d2d80db3854287ac1bfd3316e47d329d8d164a7812dfd5` |
-| `functions.jsonl` sha256 | `0a028255126b0844944391479bf21c3fd68a38e47edffc4c663e6bb013e66513` |
-| functions | **215,312** |
-| …unknown | **198,277** (92.1 %) |
-| …named with evidence | **24** |
+| Snapshot | 2026-10-25 19:16, ACU-RE-0046 batch applied |
+| IDB sha256 | `70cc5f46c131ec80037124e7ec439bd17a9108c1cd6ffa5c45084ad38f9c3dce` |
+| `functions.jsonl` sha256 | `538460677a3419258218d6324e9bef65e5156da1b831e426190182d0da2ebcd0` |
+| functions | **215,317** |
+| …unknown | **198,282** (92.1 %) |
+| …named with evidence | **32** |
 | strings | 90,641 (21,197 with an xref) |
 | type ids | 484 |
 | globals | 91,977 |
 | `.pdata` entries | 263,663 (1,982 starts still missing from the IDB) |
 
-Drift history: 215,244 (hand-off) → 215,246 → 215,247 → 215,252 → **215,312**. The jumps are
+Drift history: 215,244 (hand-off) → 215,246 → 215,247 → 215,252 → 215,312 → **215,317**. The jumps are
 re-analysis, one of them triggered by the `.pdata` define of `0x4880`.
 
 ---
@@ -60,8 +60,8 @@ Consequences that shape every number below:
 
 | Item | Value |
 |---|---|
-| `get_func_qty()` at open / iterated / at close | **215,312 / 215,312 / 215,312** (snapshot §0) |
-| `functions.jsonl` rows | 215,312 |
+| `get_func_qty()` at open / iterated / at close | **215,317 / 215,317 / 215,317** (snapshot §0) |
+| `functions.jsonl` rows | 215,317 |
 | `functions.jsonl` SHA-256 | `29377E0A97B564FF188ECB7188ECCF91C5E5EA0C6B275A944D10C490BCEBF031` — **byte-identical across two independent runs** on fresh copies (determinism oracle). After the ACU-RE-0041 renames the export is `DF75BCE71EFED26E1344891530A190C97B9F494BF9351DA96EF12DFA74531883`; it differs from the pre-rename file in exactly 12 rows, all in the `name` field |
 | Call edges (`calls.jsonl`, unique `from→to`) | 569,221 (719 self-edges) |
 | Defined function bytes | 43,644,957 of `.text` 48,658,351 (89.7 %) |
@@ -78,12 +78,13 @@ Consequences that shape every number below:
 | `survey_binary(minimal)` on the live IDB, 2026-10-25 16:26 | 215,246 |
 | `get_func_qty()` on a saved copy, 16:40 | 215,247 |
 | after the ACU-RE-0041/0042 renames + one `.pdata` define, 18:00 | 215,252 (one deliberate define + four from auto-analysis resuming) |
-| after the ACU-RE-0043 naming batch, 18:15 | **215,312** (the define's follow-on analysis; now the current snapshot) |
+| after the ACU-RE-0043 naming batch, 18:15 | 215,312 (the define's follow-on analysis) |
+| after the ACU-RE-0046 naming batch, 19:16 | **215,317** (current snapshot) |
 
 The IDB gains functions between saves: auto-analysis was saved incomplete, resumes on open, and a
 define can trigger more discovery. Both the hand-off and `survey_binary` are therefore quoting a
 moving target. The authoritative figure is the one in **§0** for the snapshot's DB sha256
-(`871d5612…` → 215,312), and it must be re-measured (not assumed) after any re-analysis. A
+(`70cc5f46…` → 215,317), and it must be re-measured (not assumed) after any re-analysis. A
 re-export from the *same* saved DB is byte-identical (ACU-RE-0043 O7), so a count difference
 always means the DB changed. The `.pdata` cross-check in §5 is what makes the number meaningful:
 it bounds how many real function starts the IDB *misses*.
@@ -114,14 +115,14 @@ functions have never been named.
 
 | Bucket | Count | % | Rule(s) that fired |
 |---|---|---|---|
-| `unknown` | **198,277** | 92.1 % | `rule.unknown` + `rule.unknown.single_ret_or_nop` |
+| `unknown` | **198,282** | 92.1 % | `rule.unknown` + `rule.unknown.single_ret_or_nop` |
 | `game` | 7,794 | 3.6 % | `rule.game_string_anchor` (candidate only: ≥1 non-library string of ≥8 chars) |
 | `thunk` | 6,279 | 2.9 % | `rule.thunk.flag` / `rule.thunk.jmp` |
 | `not_a_function` | 2,823 | 1.3 % | `rule.not_a_function.invalid_x64_opcode` |
 | `library:other` | 76 | 0.0 % | strings, or a recovered third-party name (`rule.library.other_name`, ACU-RE-0043) |
 | `library:havok` | 60 | 0.0 % | `rule.library.havok_string` |
 | `import_stub` | 3 | 0.0 % | `rule.import_stub` (structural `FF 25`) |
-| **TOTAL** | **215,312** | | |
+| **TOTAL** | **215,317** | | |
 
 `compiler`, `crt` and `stl` are **empty**, not absent: their rules are name-based, and the IDB
 has 8 real names. They cannot fire until naming begins. `__alloca_probe` is the one CRT function
@@ -135,17 +136,17 @@ instruction. MSVC never emits these; the bytes are padding/jump-table/UTF-16 dat
 code. This is the `not_a_function(reclassified)` term of §0's equation. Evidence per row: the
 census `first` bytes, `mnem0`, `n_insns`.
 
-### 3.2 Anatomy of the 198,277 `unknown` (the actual work)
+### 3.2 Anatomy of the 198,282 `unknown` (the actual work)
 
 | Property | Count |
 |---|---|
 | references ≥1 string | 11,047 |
 | references ≥3 strings | 458 |
 | calls a foreign (DLL) target | 557 |
-| no strings **and** no callees | 21,526 |
-| no callers at all (static) | 99,505 |
-| size ≤ 8 B | 17,266 |
-| size 1–32 / 33–128 / 129–512 / 513–4096 / >4096 | 42,285 / 75,406 / 66,174 / 14,065 / 347 |
+| no strings **and** no callees | 21,528 |
+| no callers at all (static) | 99,508 |
+| size ≤ 8 B | 17,267 |
+| size 1–32 / 33–128 / 129–512 / 513–4096 / >4096 | 42,289 / 75,407 / 66,174 / 14,065 / 347 |
 
 The 11,047 string-anchored functions are the highest-value naming targets; 458 of them (≥3
 strings) name whole classes at once. The largest unknown functions are `sub_6ADE30` (58,043 B,
@@ -190,14 +191,14 @@ is the binary's own classification, not a heuristic.
 | **not chained, no IDB function at that start** | **2,048** — of which **1,982 are outside any IDB function** and 66 sit inside one; 1,841 of the 1,982 begin with a plausible prologue byte |
 | invalid (begin ≥ end, outside `.text`, unwind outside `.rdata`) | 0 |
 
-**IDB side — sums exactly to 215,312**
+**IDB side — sums exactly to 215,317**
 
 | Class | Count |
 |---|---|
 | has an unwind entry at its start | 159,860 |
 | thunk-flagged, no unwind | 6,262 |
 | no unwind, start lies **inside** a `.pdata` range (boundary disagreement) | 1,617 |
-| no unwind, frameless prologue (no `push`/`sub rsp`/`[rsp]` store) | 47,211 |
+| no unwind, frameless prologue (no `push`/`sub rsp`/`[rsp]` store) | 47,216 |
 | no unwind, **has** a frame prologue (unexplained anomaly) | 362 |
 
 **The load-bearing result: the IDB misses real functions.** 1,982 `.pdata` starts have **no IDB
@@ -206,7 +207,7 @@ chained fragments belong to functions whose parent is equally absent. One of the
 since been defined and verified, which is why the counts above are one lower than ACU-RE-0040's.
 The remaining batch is `local/symbols/define-batch.jsonl` (2,563 rows).
 
-So: **the true function count is at least 215,312 + 1,982**; the IDB's list is not a superset of
+So: **the true function count is at least 215,317 + 1,982**; the IDB's list is not a superset of
 the binary's. Any future "N functions" claim must state which side of this table it comes from.
 
 ---
@@ -291,14 +292,14 @@ there would poison W1). The registry's own entry count remains the open item.
 
 ```
 py -3 tools/symbols/coverage.py --check
-PASS functions: 215312 total, 198277 unclassified (bucket IS NULL: 0, 'unknown': 198277), 0 unnamed-without-reason
+PASS functions: 215317 total, 198282 unclassified (bucket IS NULL: 0, 'unknown': 198282), 0 unnamed-without-reason
 PASS strings: 90641 total, 0 without xref or flag
 PASS type_ids: 484 total, 0 missing evidence
-PASS ingest: functions.jsonl rows=215312 == registry rows=215312
+PASS ingest: functions.jsonl rows=215317 == registry rows=215317
 
 py -3 tools/symbols/coverage.py --report
-functions=215312 strings=90641 type_ids=484 globals=91977 findings=0
-unknown bucket               = 198277   (must be 0)  MISSING
+functions=215317 strings=90641 type_ids=484 globals=91977 findings=0
+unknown bucket               = 198282   (must be 0)  MISSING
 unnamed-without-reason       = 0        ok
 confidence NULL              = 0        ok
 evidence missing             = 0        ok
@@ -324,7 +325,7 @@ claims and both are true.
 | Vtable length for `acu_gfx_facade_impl::vftable` | unknown | vtables are packed back-to-back with no null terminator (ACU-RE-0042 O4), so a slot scan over-reads | bound it from the class's own constructor/destructor code |
 | RTTI / class names for engine classes | absent | `vf-8` is a `.text` code pointer, not a COL (ACU-RE-0042 O5) | names must come from strings, exports and call structure |
 | 13th export name entry | absent | function RVA 0; name RVA resolves into `.UBX1` ciphertext | none — recorded, not guessed |
-| 47,211 frameless functions | no unwind | expected: a frameless function needs no unwind record | none — this is the correct explanation |
+| 47,216 frameless functions | no unwind | expected: a frameless function needs no unwind record | none — this is the correct explanation |
 | 362 frame-anomaly functions | unexplained | frame prologue but no `.pdata` entry | decompile a sample; possibly hand-written asm |
 | 1,617 IDB starts inside a `.pdata` range | boundary disagreement | IDA split/started mid-function | reconcile in the naming pass |
 | `__alloca_probe` bucketed `unknown` | classifier gap | CRT name list lacks it | add to `tools/symbols/classify.py` |

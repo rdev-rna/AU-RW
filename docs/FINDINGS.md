@@ -39,6 +39,12 @@ the `RDEF` reflection chunk of all 685 distinct shaders: **145 cbuffer names, 51
 `t_MiscProps`/`t_DepthSurface`, `t_BRDFLUT`/`t_SSAO`, `g_WorldGICells`). That is the rewrite's
 material schema, taken from the game's own shaders.
 
+Naming batch 2: [ACU-RE-0046](findings/ACU-RE-0046-naming-batch2-world-and-services.md) names
+eight more functions: the **world task-graph root** (`0x1d60ec0`, 188 B, twelve declarators then
+one commit), two task registrars, trigger/zone validation (W4), the net-message **decoder** to
+pair with the encoder (W14), a 267-key settings registry, the UI text table (269 literals) and a
+CELP speech decoder. 32 functions are now named.
+
 Corpus identity: [ACU-RE-0031](findings/ACU-RE-0031-corpus-binary-identity.md) binds the
 mapped runtime image and the function export to installed `ACU.exe` by SHA-256, PE
 headers, `.rsrc` and `.tls`, and resolves the export against the binary's own unwind
@@ -108,6 +114,7 @@ Link bulky raw evidence in ignored `outputs/` with identity and reproduction ste
 | ACU-RE-0043 | [String-anchored naming: shader techniques, animation states, net messages, libcurl](findings/ACU-RE-0043-string-anchored-naming-batch1.md) | 10 names from string literals: 799-technique shader registry, 602-case anim switch, 171-message net encoder, 65-method user-storage dispatcher, frame-graph registry, profiler table, libcurl pair |
 | ACU-RE-0044 | [Enumerable tables: 901 DXBC shaders and three dense animation state enums](findings/ACU-RE-0044-enumerable-tables-dxbc-and-anim-states.md) | Six per-stage registration callees, 952 registrations, 901 DXBC (685 distinct, 4.9 MB), 51 code-pointer techniques; exit states 602/98/96 with contiguous ids; CSVs under `docs/references/` |
 | ACU-RE-0045 | [Shader interface: the deferred renderer's material schema](findings/ACU-RE-0045-shader-interface-material-schema.md) | RDEF of 685 shaders: 145 cbuffers, 519 resources — frame/pass/instance buffers, G-buffer channels, BRDF LUT, SSAO, GI cells; two CSVs |
+| ACU-RE-0046 | [Naming batch 2: world task graph, trigger validation, net decode, settings, UI, audio](findings/ACU-RE-0046-naming-batch2-world-and-services.md) | 8 names; W3 task-graph root + 2 registrars, W4 trigger validation, W14 net decoder + 267-key settings registry, W13 UI text table + CELP audio |
 
 Humanoid extension: [ACU-RE-0014](findings/ACU-RE-0014-humanoid-skeleton.md)
 adds complete male/base payload reads and four modifier schemas; runtime solver

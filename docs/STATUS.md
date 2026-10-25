@@ -37,7 +37,13 @@ reflection chunk of all 685 distinct shaders — **145 cbuffer names and 519 res
 engine uses a frame/pass/instance split (`cb_g_Frame`, `cb_g_Pass`, `cb_g_CInstance`), a packed
 G-buffer (`t_Albedo`, `t_Normals`, `t_SpecularReflectance`, `t_MiscProps`, `t_DepthSurface`) read
 by deferred sun-light passes with `t_BRDFLUT`, `t_SSAO` and projector shadows, plus `g_WorldGICells`
-and `g_IndoorGIVolumes`. That is the rewrite's material schema, read from the game's own shaders. Nothing in the binary is named: 208,890 `sub_*`, 6,349 `nullsub_*`,
+and `g_IndoorGIVolumes`. That is the rewrite's material schema, read from the game's own shaders.
+
+Naming batch 2 (2026-10-25): [ACU-RE-0046](findings/ACU-RE-0046-naming-batch2-world-and-services.md) adds eight names and closes
+the W3 entry chain — `acu_world_build_task_graph` (188 B) calls twelve declarators and commits
+them through `acu_task_register_frame_graph`. It also pairs the net encoder with a decoder, finds
+a 267-key settings registry and the 269-entry UI text table, and identifies a CELP speech decoder
+(hypothesis). 32 functions named. Nothing in the binary is named: 208,890 `sub_*`, 6,349 `nullsub_*`,
 8 others.
 
 Latest (2026-10-22, corpus binding): **the mapped corpus is bound to this installed
