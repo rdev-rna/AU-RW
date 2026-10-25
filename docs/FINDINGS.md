@@ -20,6 +20,13 @@ stages `BeginFrame → BeginGraphicFrame → GraphicFrame → EndGraphicFrame`. 
 traps: vtables here are packed back-to-back with no terminator, and engine classes carry no RTTI
 (correcting an earlier COL claim in ACU-RE-0041).
 
+String-anchored naming: [ACU-RE-0043](findings/ACU-RE-0043-string-anchored-naming-batch1.md) names
+ten more functions from literals they reference — a **799-technique shader registry** (W7), the
+**602-case animation exit-state switch** with 946 callers (W10), a **171-message net encoder** and a
+65-method user-storage dispatcher (W14), frame-graph registration and a profiler scope table (W3),
+and two **libcurl** routines that prove the HTTP client is statically linked. It also pins the
+census method: exports are byte-identical per DB, so a count difference always means the DB moved.
+
 Corpus identity: [ACU-RE-0031](findings/ACU-RE-0031-corpus-binary-identity.md) binds the
 mapped runtime image and the function export to installed `ACU.exe` by SHA-256, PE
 headers, `.rsrc` and `.tls`, and resolves the export against the binary's own unwind
@@ -86,6 +93,7 @@ Link bulky raw evidence in ignored `outputs/` with identity and reproduction ste
 | ACU-RE-0040 | [Whole-binary census of ACU.exe 1.5.0](findings/ACU-RE-0040-whole-binary-census-p0.md) | 215,247 functions / 90,641 strings / 484 type ids; `.pdata` 263,663 reconciles both sides; IDB misses ≥1,983 starts; the "descriptor table" is a pointer, not an array |
 | ACU-RE-0041 | [PE export surface and the GraphicLibFacade cluster](findings/ACU-RE-0041-pe-export-surface-and-graphiclibfacade.md) | 12 named symbols from the binary's own export table (`scimitar_engine_win64_f.exe`), vftable 3 slots, 30 import modules; rename changed 12 rows and nothing else |
 | ACU-RE-0042 | [Renderer facade implementation and the engine frame loop](findings/ACU-RE-0042-renderer-facade-implementation.md) | Concrete impl object layout (`+0x00`/`+0x08` tables), derived→base dtor proof, `acu_engine_frame_loop`; vtables are back-to-back (no null terminator) and engine classes have no RTTI |
+| ACU-RE-0043 | [String-anchored naming: shader techniques, animation states, net messages, libcurl](findings/ACU-RE-0043-string-anchored-naming-batch1.md) | 10 names from string literals: 799-technique shader registry, 602-case anim switch, 171-message net encoder, 65-method user-storage dispatcher, frame-graph registry, profiler table, libcurl pair |
 
 Humanoid extension: [ACU-RE-0014](findings/ACU-RE-0014-humanoid-skeleton.md)
 adds complete male/base payload reads and four modifier schemas; runtime solver

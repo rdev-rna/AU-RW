@@ -1,12 +1,13 @@
 # Project status
 
-Census (2026-10-25, whole-binary baseline): **215,252 IDB functions, 90,641 strings,
-198,218 still unclassified (92.1 %), 2,823 reclassified as misdecoded data**
+Census (2026-10-25, whole-binary baseline): **215,312 IDB functions, 90,641 strings,
+198,277 still unclassified (92.1 %), 2,823 reclassified as misdecoded data**
 ([ACU-RE-0040](findings/ACU-RE-0040-whole-binary-census-p0.md), ledger
 [COVERAGE.md](COVERAGE.md)). The `.pdata` cross-check (263,663 unwind entries, both sides
-summing exactly) proves the IDB **misses at least 1,982 real function starts**, so 215,252 is a
-lower bound and the hand-off's 215,244 is a stale sample of a drifting list (215,244 → 215,252 in
-one session: one deliberate define plus six from auto-analysis resuming). Imports are
+summing exactly) proves the IDB **misses at least 1,982 real function starts**, so the count is a
+lower bound and the hand-off's 215,244 is a stale sample of a drifting list (215,244 → 215,312 in
+one session: one deliberate define plus re-analysis). A re-export from the same saved DB is
+byte-identical, so a count difference always means the DB changed (ACU-RE-0043). Imports are
 `FF 15` calls through 15 foreign slots (no import table exists in the dump); the "descriptor
 table" at `0x4e9c800` is a `qword` pointer to the registry object at `0x4ea3810`, whose entry
 count is still unmeasured.
@@ -18,8 +19,12 @@ First symbols (2026-10-25): the on-disk export directory gives the engine's own 
 `GetDataBufferSize`, `InitBufferSynchro`, `ReadData`, `WriteData`,
 `InstantiateGraphicLibFacade`. [ACU-RE-0042](findings/ACU-RE-0042-renderer-facade-implementation.md)
 adds the concrete implementation's object layout and `acu_engine_frame_loop`, and records that
-vtables are packed back-to-back here and engine classes carry no RTTI. 208,881 functions remain
-anonymous; 11,047 reference strings and are the next naming targets. Nothing in the binary is named: 208,890 `sub_*`, 6,349 `nullsub_*`,
+vtables are packed back-to-back here and engine classes carry no RTTI.
+[ACU-RE-0043](findings/ACU-RE-0043-string-anchored-naming-batch1.md) adds ten more from string
+literals: a 799-technique shader registry (W7), the 602-case animation exit-state switch with 946
+callers (W10), a 171-message net encoder and user-storage dispatcher (W14), frame-graph
+registration and a profiler table (W3), and two libcurl routines showing HTTP is statically
+linked. 208,931 functions remain anonymous; 11,047 reference strings and are the next targets. Nothing in the binary is named: 208,890 `sub_*`, 6,349 `nullsub_*`,
 8 others.
 
 Latest (2026-10-22, corpus binding): **the mapped corpus is bound to this installed

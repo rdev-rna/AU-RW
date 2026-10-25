@@ -90,11 +90,12 @@ HAVOK_STRING_RES = (
     re.compile(r"(?i)\bhk[a-z]+::"),
 )
 HAVOK_NAME_RE = re.compile(r"^hk")
-
 OTHER_LIBRARY_RE = re.compile(
     r"(?i)zlib|inflate|scaleform|gfx|wwise|ak::|fmod|lua_|physx|d3d1[12]|dxgi"
     r"|xinput|steam_api|uplay|ubisoft"
 )
+# Recovered names of statically-linked third-party routines (ACU-RE-0043).
+LIBRARY_NAME_RE = re.compile(r"^(curl_|Curl_|zlib_|inflate|deflate|hk[A-Z]|_?lua[A-Z_]|FMOD|Wwise)", re.I)
 
 # Strings that look like CRT/runtime chatter rather than game data.  Used only
 # to keep rule 8 from calling "malloc.c" a game anchor.
@@ -198,6 +199,11 @@ def classify_row(row, host_strings):
     for text in texts:
         if OTHER_LIBRARY_RE.search(text):
             return "library:other", "rule.library.other_string"
+    # Named statically-linked third-party routines (ACU-RE-0043): once a name is
+    # recovered for a library function, the name is stronger than its strings.
+    for name in name_candidates:
+        if LIBRARY_NAME_RE.match(name):
+            return "library:other", "rule.library.other_name"
 
     # 7. stl: numeric conditions are mandatory; the name test is an OR
     n_strings = row.get("n_strings") or 0
