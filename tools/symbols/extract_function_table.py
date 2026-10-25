@@ -66,6 +66,28 @@ CASE_RE = re.compile(r"\bcase\s+(0x[0-9A-Fa-f]+|\d+)u?\s*:")
 STR_RE = re.compile(r'"((?:[^"\\]|\\.){2,})"')
 
 
+def call_rows_any(start):
+    """Every `<callee>(a1, a2, <int>, <ptr>, '<name>'` call, with its callee."""
+    if not ida_hexrays.init_hexrays_plugin():
+        return [], "hexrays unavailable"
+    try:
+        cf = ida_hexrays.decompile(start)
+    except Exception as exc:
+        return [], "decompile failed: %s" % exc
+    if cf is None:
+        return [], "decompile returned None"
+    text = str(cf)
+    pat = re.compile(
+        r"([A-Za-z_][A-Za-z0-9_]*)\s*\(\s*a1\s*,\s*a2\s*,\s*(\d+)\s*,"
+        r"\s*(?:\(unsigned int\))?\s*&?\s*([0-9A-Za-z_]+)\s*,"
+        r"\s*(?:\(unsigned int\))?\s*['\"]([^'\"]+)['\"]")
+    rows = []
+    for i, m in enumerate(pat.finditer(text)):
+        rows.append({"index": i, "callee": m.group(1), "size": int(m.group(2)),
+                     "ptr": m.group(3), "name": m.group(4)})
+    return rows, "%d registration-shaped calls" % len(rows)
+
+
 def call_rows(start, callee):
     """Extract `<callee>(a1, a2, <int>, <ptr>, '<name>', ...)` rows.
 
@@ -135,6 +157,10 @@ def main():
             entry["unique"] = len({r["name"] for r in rows})
         elif t["mode"] == "calls":
             rows, note = call_rows(start, t["callee"])
+            entry["rows"] = len(rows)
+            entry["note"] = note
+        elif t["mode"] == "calls_any":
+            rows, note = call_rows_any(start)
             entry["rows"] = len(rows)
             entry["note"] = note
         else:

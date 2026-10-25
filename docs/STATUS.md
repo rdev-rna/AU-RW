@@ -27,9 +27,10 @@ registration and a profiler table (W3), and two libcurl routines showing HTTP is
 linked. 208,931 functions remain anonymous; 11,047 reference strings and are the next targets.
 
 Enumerable tables (2026-10-25): [ACU-RE-0044](findings/ACU-RE-0044-enumerable-tables-dxbc-and-anim-states.md) extracts the
-first usable data oracles — 181 shader-technique registrations, **176 of them DXBC containers** whose
-size field equals the container's own total (245,152 B), and three animation state enums (**602
-/ 98 / 96**, ids contiguous from 1, no gaps) — committed as CSV under `docs/references/`. Nothing in the binary is named: 208,890 `sub_*`, 6,349 `nullsub_*`,
+first usable data oracles — the technique registry's **901 DXBC shaders (685 distinct, 4.9 MB)**
+across six stages (pixel 557, vertex 176, compute 153, geometry 11, hull 2, domain 2) plus 51
+code-pointer techniques, and three animation state enums (**602 / 98 / 96**, ids contiguous
+from 1, no gaps) — committed as CSV under `docs/references/`. Nothing in the binary is named: 208,890 `sub_*`, 6,349 `nullsub_*`,
 8 others.
 
 Latest (2026-10-22, corpus binding): **the mapped corpus is bound to this installed

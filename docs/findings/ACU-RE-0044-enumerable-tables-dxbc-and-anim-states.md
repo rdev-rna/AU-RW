@@ -1,4 +1,4 @@
-# ACU-RE-0044 — Enumerable tables: 176 shipped DXBC blobs and three dense animation state enums
+# ACU-RE-0044 — Enumerable tables: 901 shipped DXBC shaders and three dense animation state enums
 
 Date 2026-10-25 / investigator: orchestrator agent / related task: W7 (shaders), W10 (animation
 state), P1 follow-through of ACU-RE-0043
@@ -39,8 +39,8 @@ references **799** string literals (794 unique; the repeated ones are `DXBC` x5 
 format tokens, not technique names). The per-function walk reproduces the census count exactly
 (`n_strings = 799`), which is the first validation.
 
-**O2 — W7: 176 of the 181 registrations point at a DXBC container, and the table's size field is
-the container's own total size.** Parsing the registration calls
+**O2 — W7: 176 of the 181 registrations through this one callee point at a DXBC container, and
+the table's size field is the container's own total size.** Parsing the registration calls
 `sub_22F8160(a1, a2, <size>, <ptr>, '<name>', ...)` yields 181 rows. 176 pointers are data and
 every one begins with the ASCII magic `DXBC`; **the `<size>` operand equals the DXBC header's
 `total size` field**:
@@ -55,11 +55,28 @@ every one begins with the ASCII magic `DXBC`; **the `<size>` operand equals the 
 Blob sizes run 504..8,864 B, 57 distinct sizes, **245,152 B total**. Five entries point at code
 instead of data (`DepthReproject` -> `sub_3239840`, `GIGenSplat` -> `sub_33517A0`, ...).
 
-**O3 — W7: the 181 are a strict subset of the 799.** All 181 registered names occur in the literal
-set; 618 literals are not registered through this call. Whether the 181 are *technique groups* that
-contain the other names as passes/variants is **not established** — the registration chain nests
-(`sub_46BB20(...)` allocates a group, then `sub_22F8160` fills it), which is consistent with that
-reading but does not prove it.
+**O3 — W7: the 181 are the *vertex* callee; the full registry is six callees and 952
+registrations.** Extracting every registration-shaped call from the same function and grouping by
+callee gives a complete, stage-tagged shader inventory:
+
+| callee | registrations | DXBC | code | stage (measured from SHEX/SHDR) |
+|---|---|---|---|---|
+| `sub_22F80C0` | 590 | 557 | 33 | pixel |
+| `sub_22F8160` | 181 | 176 | 5 | vertex |
+| `sub_22F7E40` | 164 | 153 | 11 | compute |
+| `sub_22F7F80` | 13 | 11 | 2 | geometry |
+| `sub_22F7EE0` | 2 | 2 | 0 | domain |
+| `sub_22F8020` | 2 | 2 | 0 | hull |
+| **total** | **952** | **901** | **51** | pixel 557 · vertex 176 · compute 153 · geometry 11 · hull 2 · domain 2 |
+
+**685 distinct DXBC programs** (216 registrations reuse an identical blob; the largest shared
+group is `ColorBalanceFilterFast`, 6 techniques), **5,102,316 B of shader bytecode**. Every blob
+carries `RDEF`/`ISGN`/`OSGN`/`SHEX`/`STAT` and shader model 5.0. The 51 non-DXBC entries point at
+engine code (e.g. `DepthReproject` -> `sub_3239840`, `GIGenSplat` -> `sub_33517A0`) — techniques
+implemented procedurally rather than by a compiled program.
+
+The earlier framing ("176 of 181, all vertex") was the vertex subset only; the 799 literals are
+the union of all six callees' names plus format tokens.
 
 **O4 — W10: three dense state enums, extracted without loss.**
 
@@ -83,9 +100,12 @@ dense with no gaps or duplicate names — a parser that mis-aligned cases would 
 
 ### Inferences and alternatives
 
-- **I1.** These 176 DXBC blobs are the shipped shaders for those techniques. `D3DCOMPILER_43.dll`
-  is imported (ACU-RE-0041 O6), so a runtime-compile path also exists; whether it is dev-only,
-  used for variants, or a fallback is unresolved.
+- **I1.** These DXBC blobs are the shipped shaders for those techniques. `D3DCOMPILER_43.dll` is
+  imported (ACU-RE-0041 O6), so a runtime-compile path also exists; whether it is dev-only, used
+  for variants, or a fallback is unresolved.
+- **I4.** One callee per stage (pixel/vertex/compute/geometry/domain/hull) suggests the registry is
+  a per-stage template: each technique supplies a program per stage it uses. The 51 code pointers
+  are the engine's own procedural shaders for effects that cannot be expressed in HLSL.
 - **I2.** The exit-state ids being contiguous 1..N suggests the rewrite's state machine can use the
   game's own numbering directly instead of a remapped enum — a strong constraint for W10.
 - **I3.** `DepthReproject`/`GIGenSplat` pointing at code may be techniques implemented by an
@@ -94,10 +114,12 @@ dense with no gaps or duplicate names — a parser that mis-aligned cases would 
 
 ### Unknowns / incomplete coverage
 
-- The relationship between the 799 literals and the 181 registrations (O3).
-- The 5 code-pointer techniques' semantics.
-- The DXBC chunk layout inside each blob (signature, resource bindings) — this is the next W7 step
-  and it is a standard format, so it can be decoded without the game.
+- ~~The relationship between the 799 literals and the 181 registrations~~ — resolved as six
+  per-stage callees (O3); the remaining question is why 952 registrations carry only 799 distinct
+  literals (216 duplicate registrations reuse a blob, and some names are shared by stages).
+- The 51 code-pointer techniques' semantics.
+- The DXBC chunk layout inside each blob (resource bindings in `RDEF`, signatures in `ISGN`/`OSGN`)
+  — this is the next W7 step and it is a standard format, so it can be decoded without the game.
 - Whether these blobs are the *only* shader storage; `.UBX0`/`.UBX1` may hold more.
 
 ### Independent comparison / falsification tests
@@ -109,8 +131,13 @@ dense with no gaps or duplicate names — a parser that mis-aligned cases would 
 
 ### Implementation implications and finding-linked constants
 
-- W7 can load the game's own DXBC instead of re-deriving shading: table at `0x22f8420`, 176 blobs,
-  `docs/references/acu-gfx-shader-blobs.csv` maps technique -> size + pointer.
+- W7 can load the game's own DXBC instead of re-deriving shading: **901 blobs, 685 distinct, 4.9 MB**,
+  enumerated by name and stage in `docs/references/acu-shaders.csv`; the vertex subset is
+  `acu-gfx-shader-blobs.csv` (from ACU-RE-0044's first pass) and the chunk lists are
+  `acu-gfx-dxbc-chunks.csv`.
+- The six registration callees are the per-stage entry points: `sub_22F80C0` pixel,
+  `sub_22F8160` vertex, `sub_22F7E40` compute, `sub_22F7F80` geometry, `sub_22F7EE0` domain,
+  `sub_22F8020` hull.
 - The technique name list (`799`, `acu-gfx-technique-names.csv`) is the key space for materials and
   passes; `ZPrepass`, `ZoneRender_PassThrough`, `VolumetricFog_*`, `AAFILTER_*` are the families.
 - W10 state enum: `acu-anim-{exit,character,animal}-states.csv`; ids are 1-based and contiguous, so
