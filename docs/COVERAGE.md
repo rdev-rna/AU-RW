@@ -19,12 +19,12 @@ Two exports from one saved DB are byte-identical, so a difference always means t
 
 | Item | Value |
 |---|---|
-| Snapshot | 2026-10-25 19:16, ACU-RE-0046 batch applied |
+| Snapshot | 2026-10-25 19:40, ACU-RE-0047 disposition pass applied |
 | IDB sha256 | `70cc5f46c131ec80037124e7ec439bd17a9108c1cd6ffa5c45084ad38f9c3dce` |
 | `functions.jsonl` sha256 | `538460677a3419258218d6324e9bef65e5156da1b831e426190182d0da2ebcd0` |
 | functions | **215,317** |
-| …unknown | **198,282** (92.1 %) |
-| …named with evidence | **32** |
+| …unknown | **104,973** (48.8 %) |
+| …named with evidence | **32** (the disposition pass names nothing — see ACU-RE-0047) |
 | strings | 90,641 (21,197 with an xref) |
 | type ids | 484 |
 | globals | 91,977 |
@@ -115,7 +115,9 @@ functions have never been named.
 
 | Bucket | Count | % | Rule(s) that fired |
 |---|---|---|---|
-| `unknown` | **198,282** | 92.1 % | `rule.unknown` + `rule.unknown.single_ret_or_nop` |
+| `unknown` | **104,973** | 48.8 % | `rule.unknown` + `rule.unknown.single_ret_or_nop` |
+| `fptr_table_member` | **60,204** | 28.0 % | `rule.fptr_table_slot` — slot target of one of 21,465 tables (ACU-RE-0047) |
+| `unreferenced_anonymous` | **33,105** | 15.4 % | `rule.unreferenced_anonymous` — no caller, no data ref, no table, no string (ACU-RE-0047) |
 | `game` | 7,794 | 3.6 % | `rule.game_string_anchor` (candidate only: ≥1 non-library string of ≥8 chars) |
 | `thunk` | 6,279 | 2.9 % | `rule.thunk.flag` / `rule.thunk.jmp` |
 | `not_a_function` | 2,823 | 1.3 % | `rule.not_a_function.invalid_x64_opcode` |
@@ -136,7 +138,7 @@ instruction. MSVC never emits these; the bytes are padding/jump-table/UTF-16 dat
 code. This is the `not_a_function(reclassified)` term of §0's equation. Evidence per row: the
 census `first` bytes, `mnem0`, `n_insns`.
 
-### 3.2 Anatomy of the 198,282 `unknown` (the actual work)
+### 3.2 Anatomy of the 104,973 `unknown` (the actual work)
 
 | Property | Count |
 |---|---|
@@ -292,14 +294,14 @@ there would poison W1). The registry's own entry count remains the open item.
 
 ```
 py -3 tools/symbols/coverage.py --check
-PASS functions: 215317 total, 198282 unclassified (bucket IS NULL: 0, 'unknown': 198282), 0 unnamed-without-reason
+PASS functions: 215317 total, 104973 unclassified (bucket IS NULL: 0, 'unknown': 104973), 0 unnamed-without-reason
 PASS strings: 90641 total, 0 without xref or flag
 PASS type_ids: 484 total, 0 missing evidence
 PASS ingest: functions.jsonl rows=215317 == registry rows=215317
 
 py -3 tools/symbols/coverage.py --report
 functions=215317 strings=90641 type_ids=484 globals=91977 findings=0
-unknown bucket               = 198282   (must be 0)  MISSING
+unknown bucket               = 104973   (must be 0)  MISSING
 unnamed-without-reason       = 0        ok
 confidence NULL              = 0        ok
 evidence missing             = 0        ok

@@ -43,7 +43,13 @@ Naming batch 2 (2026-10-25): [ACU-RE-0046](findings/ACU-RE-0046-naming-batch2-wo
 the W3 entry chain — `acu_world_build_task_graph` (188 B) calls twelve declarators and commits
 them through `acu_task_register_frame_graph`. It also pairs the net encoder with a decoder, finds
 a 267-key settings registry and the 269-entry UI text table, and identifies a CELP speech decoder
-(hypothesis). 32 functions named. Nothing in the binary is named: 208,890 `sub_*`, 6,349 `nullsub_*`,
+(hypothesis). 32 functions named.
+
+Disposition pass (2026-10-25): [ACU-RE-0047](findings/ACU-RE-0047-disposition-pass-and-naming-limits.md) sweeps the image for
+function-pointer tables — 21,465 tables, 248,502 slots, 63,146 function-start targets — and disposes of
+47.1 % of the unknown bucket with computed evidence: 60,204 `fptr_table_member` and 33,105
+`unreferenced_anonymous`. `unknown` falls 198,282 → **104,973**; named stays 32, because a slot
+name needs a proven owner and the rest can only be named by reading them. Nothing in the binary is named: 208,890 `sub_*`, 6,349 `nullsub_*`,
 8 others.
 
 Latest (2026-10-22, corpus binding): **the mapped corpus is bound to this installed

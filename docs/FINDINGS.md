@@ -45,6 +45,12 @@ one commit), two task registrars, trigger/zone validation (W4), the net-message 
 pair with the encoder (W14), a 267-key settings registry, the UI text table (269 literals) and a
 CELP speech decoder. 32 functions are now named.
 
+Disposition pass: [ACU-RE-0047](findings/ACU-RE-0047-disposition-pass-and-naming-limits.md) finds **21,465 function-pointer
+tables (248,502 slots, 63,146 function-start targets)** and moves 47.1 % of the `unknown` bucket
+into evidence-backed classes: 60,204 `fptr_table_member` and 33,105 `unreferenced_anonymous`.
+`unknown` falls 198,282 → **104,973**. No function was named by that pass: a slot name needs a
+proven owner, and the remaining 104,973 can only be resolved by reading them.
+
 Corpus identity: [ACU-RE-0031](findings/ACU-RE-0031-corpus-binary-identity.md) binds the
 mapped runtime image and the function export to installed `ACU.exe` by SHA-256, PE
 headers, `.rsrc` and `.tls`, and resolves the export against the binary's own unwind
@@ -115,6 +121,7 @@ Link bulky raw evidence in ignored `outputs/` with identity and reproduction ste
 | ACU-RE-0044 | [Enumerable tables: 901 DXBC shaders and three dense animation state enums](findings/ACU-RE-0044-enumerable-tables-dxbc-and-anim-states.md) | Six per-stage registration callees, 952 registrations, 901 DXBC (685 distinct, 4.9 MB), 51 code-pointer techniques; exit states 602/98/96 with contiguous ids; CSVs under `docs/references/` |
 | ACU-RE-0045 | [Shader interface: the deferred renderer's material schema](findings/ACU-RE-0045-shader-interface-material-schema.md) | RDEF of 685 shaders: 145 cbuffers, 519 resources — frame/pass/instance buffers, G-buffer channels, BRDF LUT, SSAO, GI cells; two CSVs |
 | ACU-RE-0046 | [Naming batch 2: world task graph, trigger validation, net decode, settings, UI, audio](findings/ACU-RE-0046-naming-batch2-world-and-services.md) | 8 names; W3 task-graph root + 2 registrars, W4 trigger validation, W14 net decoder + 267-key settings registry, W13 UI text table + CELP audio |
+| ACU-RE-0047 | [Disposition pass: 21,465 function-pointer tables and the limits of mechanical naming](findings/ACU-RE-0047-disposition-pass-and-naming-limits.md) | 248,502 slots / 63,146 targets; 60,204 `fptr_table_member` + 33,105 `unreferenced_anonymous`; unknown 198,282 → 104,973; states why the rest cannot be named mechanically |
 
 Humanoid extension: [ACU-RE-0014](findings/ACU-RE-0014-humanoid-skeleton.md)
 adds complete male/base payload reads and four modifier schemas; runtime solver
