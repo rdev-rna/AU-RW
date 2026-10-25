@@ -30,7 +30,14 @@ Enumerable tables (2026-10-25): [ACU-RE-0044](findings/ACU-RE-0044-enumerable-ta
 first usable data oracles — the technique registry's **901 DXBC shaders (685 distinct, 4.9 MB)**
 across six stages (pixel 557, vertex 176, compute 153, geometry 11, hull 2, domain 2) plus 51
 code-pointer techniques, and three animation state enums (**602 / 98 / 96**, ids contiguous
-from 1, no gaps) — committed as CSV under `docs/references/`. Nothing in the binary is named: 208,890 `sub_*`, 6,349 `nullsub_*`,
+from 1, no gaps) — committed as CSV under `docs/references/`.
+
+Shader interface (2026-10-25): [ACU-RE-0045](findings/ACU-RE-0045-shader-interface-material-schema.md) decodes the `RDEF`
+reflection chunk of all 685 distinct shaders — **145 cbuffer names and 519 resource names**. The
+engine uses a frame/pass/instance split (`cb_g_Frame`, `cb_g_Pass`, `cb_g_CInstance`), a packed
+G-buffer (`t_Albedo`, `t_Normals`, `t_SpecularReflectance`, `t_MiscProps`, `t_DepthSurface`) read
+by deferred sun-light passes with `t_BRDFLUT`, `t_SSAO` and projector shadows, plus `g_WorldGICells`
+and `g_IndoorGIVolumes`. That is the rewrite's material schema, read from the game's own shaders. Nothing in the binary is named: 208,890 `sub_*`, 6,349 `nullsub_*`,
 8 others.
 
 Latest (2026-10-22, corpus binding): **the mapped corpus is bound to this installed

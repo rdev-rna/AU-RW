@@ -33,6 +33,12 @@ turns two of those discoveries into data: the technique registry's **901 DXBC sh
 — plus **three dense animation state enums (602 / 98 / 96, ids contiguous from 1, no gaps)**.
 Tables committed under `docs/references/`; extractors in `tools/symbols/`.
 
+Shader interface: [ACU-RE-0045](findings/ACU-RE-0045-shader-interface-material-schema.md) decodes
+the `RDEF` reflection chunk of all 685 distinct shaders: **145 cbuffer names, 519 resource names**
+(`cb_g_Frame`/`cb_g_Pass`/`cb_g_CInstance`, `t_Albedo`/`t_Normals`/`t_SpecularReflectance`/
+`t_MiscProps`/`t_DepthSurface`, `t_BRDFLUT`/`t_SSAO`, `g_WorldGICells`). That is the rewrite's
+material schema, taken from the game's own shaders.
+
 Corpus identity: [ACU-RE-0031](findings/ACU-RE-0031-corpus-binary-identity.md) binds the
 mapped runtime image and the function export to installed `ACU.exe` by SHA-256, PE
 headers, `.rsrc` and `.tls`, and resolves the export against the binary's own unwind
@@ -101,6 +107,7 @@ Link bulky raw evidence in ignored `outputs/` with identity and reproduction ste
 | ACU-RE-0042 | [Renderer facade implementation and the engine frame loop](findings/ACU-RE-0042-renderer-facade-implementation.md) | Concrete impl object layout (`+0x00`/`+0x08` tables), derived→base dtor proof, `acu_engine_frame_loop`; vtables are back-to-back (no null terminator) and engine classes have no RTTI |
 | ACU-RE-0043 | [String-anchored naming: shader techniques, animation states, net messages, libcurl](findings/ACU-RE-0043-string-anchored-naming-batch1.md) | 10 names from string literals: 799-technique shader registry, 602-case anim switch, 171-message net encoder, 65-method user-storage dispatcher, frame-graph registry, profiler table, libcurl pair |
 | ACU-RE-0044 | [Enumerable tables: 901 DXBC shaders and three dense animation state enums](findings/ACU-RE-0044-enumerable-tables-dxbc-and-anim-states.md) | Six per-stage registration callees, 952 registrations, 901 DXBC (685 distinct, 4.9 MB), 51 code-pointer techniques; exit states 602/98/96 with contiguous ids; CSVs under `docs/references/` |
+| ACU-RE-0045 | [Shader interface: the deferred renderer's material schema](findings/ACU-RE-0045-shader-interface-material-schema.md) | RDEF of 685 shaders: 145 cbuffers, 519 resources — frame/pass/instance buffers, G-buffer channels, BRDF LUT, SSAO, GI cells; two CSVs |
 
 Humanoid extension: [ACU-RE-0014](findings/ACU-RE-0014-humanoid-skeleton.md)
 adds complete male/base payload reads and four modifier schemas; runtime solver
