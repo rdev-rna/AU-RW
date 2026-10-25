@@ -11,6 +11,7 @@
 | Baked irradiance volumes / Day Paris selection | GI supported by primary retrospective; installed encoding/selection unknown | Ubisoft SIGGRAPH2025 pp5-6 names Unity irradiance volumes and four baked keyframes; recover Paris resources rather than infer from video |
 | Hardware palette → mesh bone → skeleton name hash | Bounded numerical support; sampled Arno only | Finding0015: 29,481 vertices have valid palette lookups and 255 weight sums; 105/397 active entries match male rig; additive selection unresolved |
 | Mesh bone matrix is inverse bind with mesh/skeleton transform | INFERRED; strong numerical support for matched base bones | Finding0015 compares four storage/order hypotheses; column-major S*B nearly constant per mesh, mostly Z quarter turn / -0.964 Z translation; blade/hair differ; native execution and controlled deformation still required |
+| Descriptor registry is built at runtime from scattered static registrations; there is no dense static `{id,size}` array | INFERRED; high for "no dense array", unverified for the construction path | ACU-RE-0040: all 484 index ids are scattered over 1.9 MB of `.data`; the longest `0x38` id-run is 122 copies of one id; 0 of 203 `0x2ed0c5d7`-tagged records have an index id adjacent at ±4/8/12 B. Needs the W1 record layout (after the P3 type import) or a live probe of the object at RVA `0x4ea3810` |
 
 The rig-validation build introduces explicitly authored test movement: 60 Hz,
 walk/run speeds, acceleration/braking, jump/gravity and circle/AABB contact are

@@ -1,5 +1,16 @@
 # Project status
 
+Census (2026-10-25, whole-binary baseline): **215,247 IDB functions, 90,641 strings,
+198,214 still unclassified (92.1 %), 2,823 reclassified as misdecoded data**
+([ACU-RE-0040](findings/ACU-RE-0040-whole-binary-census-p0.md), ledger
+[COVERAGE.md](COVERAGE.md)). The `.pdata` cross-check (263,663 unwind entries, both sides
+summing exactly) proves the IDB **misses at least 1,904 real function starts**, so 215,247 is a
+lower bound and the hand-off's 215,244 is a stale sample of a drifting list. Imports are
+`FF 15` calls through 15 foreign slots (no import table exists in the dump); the "descriptor
+table" at `0x4e9c800` is a `qword` pointer to the registry object at `0x4ea3810`, whose entry
+count is still unmeasured. Nothing in the binary is named: 208,890 `sub_*`, 6,349 `nullsub_*`,
+8 others.
+
 Latest (2026-10-22, corpus binding): **the mapped corpus is bound to this installed
 build by headers and resources; code identity is unavailable and unverified**
 ([ACU-RE-0031](findings/ACU-RE-0031-corpus-binary-identity.md), ACU-003 done, #33).
