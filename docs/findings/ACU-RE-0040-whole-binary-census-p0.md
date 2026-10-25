@@ -114,7 +114,7 @@ and 0 are invalid (begin < end, inside `.text`; unwind inside `.rdata`). Using t
 | begin == IDB start (plain) | 159,291 |
 | begin == IDB start (chained) | 568 |
 | chained fragment, no IDB start | 101,755 |
-| **not chained, no IDB start** | **2,049** (1,904 prologue-like) |
+| **not chained, no IDB start** | **2,049** (1,983 outside any IDB function; 1,842 of those prologue-like) |
 | invalid | 0 |
 | **sum** | **263,663** ✓ |
 
@@ -130,7 +130,7 @@ and 0 are invalid (begin < end, inside `.text`; unwind inside `.rdata`). Using t
 **O8 — The IDB misses real functions (verified sample).** `.pdata` lists begin RVA `0x4880`;
 `ida.analyze_function(0x4880)` returns *"No function at 0x4880"*; the bytes are
 `48 89 5C 24 08 55 48 8D AC 24 90 FE FF FF 48 81 EC 70 02 00 00` =
-`mov [rsp+8],rbx; push rbp; lea rbp,[rsp-0x170]; sub rsp,0x270`. 1,904 of the 2,049 are
+`mov [rsp+8],rbx; push rbp; lea rbp,[rsp-0x170]; sub rsp,0x270`. 1,842 of the 1,983 are
 prologue-like, so the IDB's 215,247 is a **lower bound**, not the function count.
 
 **O9 — There is no import table, and x64 has no import stubs.** `get_import_module_qty() = 0`,

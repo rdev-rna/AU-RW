@@ -1,8 +1,9 @@
 # Coverage ledger — whole-binary RE of ACU.exe 1.5.0
 
-Generated 2026-10-25 from the artefacts named under each section. **Every number here is a
-counting claim with a command that reproduces it.** Numbers that are not measured are marked
-`UNMEASURED` with the reason; they are never estimated.
+Generated 2026-10-25 (rev 2: P0-6 exports measured, `type_id` table populated, 12 symbols
+named) from the artefacts named under each section. **Every number here is a counting claim with
+a command that reproduces it.** Numbers that are not measured are marked `UNMEASURED` with the
+reason; they are never estimated.
 
 Programme definitions: [`HANDOFF-FULL-RE.md`](HANDOFF-FULL-RE.md) §0 (equations), §6.1 (P0),
 §7.4 (buckets). The finding that records this pass is
@@ -37,7 +38,7 @@ Consequences that shape every number below:
 |---|---|
 | `get_func_qty()` at open / iterated / at close | **215,247 / 215,247 / 215,247** |
 | `functions.jsonl` rows | 215,247 |
-| `functions.jsonl` SHA-256 | `29377E0A97B564FF188ECB7188ECCF91C5E5EA0C6B275A944D10C490BCEBF031` — **byte-identical across two independent runs** on fresh copies (determinism oracle) |
+| `functions.jsonl` SHA-256 | `29377E0A97B564FF188ECB7188ECCF91C5E5EA0C6B275A944D10C490BCEBF031` — **byte-identical across two independent runs** on fresh copies (determinism oracle). After the ACU-RE-0041 renames the export is `DF75BCE71EFED26E1344891530A190C97B9F494BF9351DA96EF12DFA74531883`; it differs from the pre-rename file in exactly 12 rows, all in the `name` field |
 | Call edges (`calls.jsonl`, unique `from→to`) | 569,221 (719 self-edges) |
 | Defined function bytes | 43,644,957 of `.text` 48,658,351 (89.7 %) |
 | Median function size | 96 B |
@@ -63,14 +64,16 @@ starts the IDB *misses*.
 
 | Class | Count |
 |---|---|
-| `sub_*` (anonymous) | 208,890 |
+| `sub_*` (anonymous) | 208,878 |
 | `nullsub_*` | 6,349 |
-| Any other name | **8** — `__alloca_probe`, `___alloca_probe`, and six chained `j_*_nullsub_*` thunks |
-| Game names (Anvil classes, methods) | **0** |
+| **Recovered from the PE export table** (ACU-RE-0041) | **12** |
+| Other names (`__alloca_probe` ×2, six chained `j_*_nullsub_*` thunks) | 8 |
 
-`survey_binary`'s "named = 6,357" is exactly `nullsub_* + 8`; it is not evidence of recovered
-symbols. The symbol programme (§7) has not started: **100 % of the binary is unnamed in the
-sense that matters.**
+`survey_binary`'s "named = 6,357" is `nullsub_* + 8`; it is not evidence of recovered symbols. The
+12 real names are `scimitar::GraphicLibFacade` (ctor, dtor, `operator=`, vftable, two virtuals) and
+seven C-linkage exports (`GetSP`, `GetBP`, `GetDataBufferSize`, `InitBufferSynchro`, `ReadData`,
+`WriteData`, `InstantiateGraphicLibFacade`). Everything else — 208,878 functions — has never been
+named.
 
 ---
 
@@ -152,8 +155,8 @@ is the binary's own classification, not a heuristic.
 |---|---|
 | begin == an IDB function start (plain) | 159,291 |
 | begin == an IDB function start (chained) | 568 |
-| chained fragment, no IDB function at that start | 101,755 |
-| **not chained, no IDB function at that start** | **2,049** (1,904 begin with a plausible prologue byte) |
+| chained fragment, no IDB function at that start | 101,755 (91,970 of them inside an IDB function; 9,785 outside any) |
+| **not chained, no IDB function at that start** | **2,049** — of which **1,983 are outside any IDB function** and 66 sit inside one; 1,842 of the 1,983 begin with a plausible prologue byte |
 | invalid (begin ≥ end, outside `.text`, unwind outside `.rdata`) | 0 |
 
 **IDB side — sums exactly to 215,247**
@@ -166,16 +169,15 @@ is the binary's own classification, not a heuristic.
 | no unwind, frameless prologue (no `push`/`sub rsp`/`[rsp]` store) | 47,148 |
 | no unwind, **has** a frame prologue (unexplained anomaly) | 362 |
 
-**The load-bearing result: the IDB misses real functions.** 2,049 unwind entries describe a
-function start the IDB does not have as a function, and 1,904 of those bytes begin with a
-canonical MSVC prologue. Verified sample: RVA `0x4880` is listed by `.pdata`, IDA answers
-*"No function at 0x4880"*, and the bytes are
+**The load-bearing result: the IDB misses real functions.** 1,983 `.pdata` starts have **no IDB
+function covering them at all** (1,842 begin with a canonical prologue byte), and a further 9,785
+chained fragments belong to functions whose parent is equally absent. Verified sample: RVA `0x4880`
+is listed by `.pdata`, IDA answers *"No function at 0x4880"*, and the bytes are
 `48 89 5C 24 08 55 48 8D AC 24 90 FE FF FF 48 81 EC 70 02 00 00` —
 `mov [rsp+8],rbx; push rbp; lea rbp,[rsp-0x170]; sub rsp,0x270`, a 0x2A0-frame function.
 
-So: **the true function count is at least 215,247 + (2,049 − already covered)**; the IDB's list
-is not a superset of the binary's. Any future "N functions" claim must state which side of this
-table it comes from.
+So: **the true function count is at least 215,247 + 1,983**; the IDB's list is not a superset of
+the binary's. Any future "N functions" claim must state which side of this table it comes from.
 
 ---
 
@@ -191,15 +193,22 @@ table it comes from.
 | …whose slot holds 0 | 1,990 |
 | Census-resolved: functions making a foreign call / distinct slots | 560 / **15** |
 | Structural `FF 25` stubs (`jmp qword ptr [rip+d]`) | 3 |
+| **PE exports, on-disk file** (ACU-RE-0041) | **13 declared / 13 names / 12 with a non-zero RVA**: 11 distinct function RVAs + 1 vftable. DLL name `scimitar_engine_win64_f.exe` |
+| **PE import modules, on-disk file** | **30 descriptors / 30 DLL names** (`KERNEL32.dll` ×3), ~35 imported functions; IAT directory 544 B (68 slots) |
 
 x64 code has no import stubs; an import is an indirect `call`/`jmp` through an IAT slot whose
 pointer lies outside the module. IDA creates no xref to those slots in a headerless dump, so the
 census decodes the ModRM RIP-relative displacement from the instruction bytes. Slot values
 cluster to module bases, which the live probe (P4-2) can name.
 
-**Exports: `UNMEASURED`.** The dump has no export directory; the on-disk exe's `.rsrc`/headers
-survive but its `.text` is packed, so this must be re-run against the PE export directory of the
-on-disk file (expected 0 — still unverified).
+**Exports are measured, not assumed.** The on-disk file exports 12 real symbols from
+`scimitar_engine_win64_f.exe`; every function RVA is an IDB function start, and all 12 are now
+named (ACU-RE-0041). The 13th name entry has function RVA 0 and a name RVA that resolves into
+`.UBX1` ciphertext — recorded as absent, never guessed.
+
+**Import *names* are still pending.** The PE gives 30 module names and ~35 imported functions, but
+the runtime IAT is filled by the packer; mapping the 711 foreign pointers to specific imports
+needs a live probe (P4-2).
 
 ---
 
@@ -230,8 +239,9 @@ The hand-off's model — "descriptor table at `0x4e9c800`, entry count unmeasure
   count is a runtime property, not a static one. W1 must decode the record layout (it needs the
   type import from P3 before the decompile is readable) or measure it live.
 
-`type_ids` rows in the registry: 0 — the table cannot be populated honestly until the layout is
-decoded. That is a recorded gap, not an omission.
+`type_ids` rows in the registry: **484**, one per index id, each with `index_count`, `scan_count`
+and evidence (`size` and `reader_rva` stay NULL: the descriptor layout is not decoded, and a guess
+there would poison W1). The registry's own entry count remains the open item.
 
 ---
 
@@ -252,11 +262,11 @@ decoded. That is a recorded gap, not an omission.
 py -3 tools/symbols/coverage.py --check
 PASS functions: 215247 total, 198214 unclassified (bucket IS NULL: 0, 'unknown': 198214), 0 unnamed-without-reason
 PASS strings: 90641 total, 0 without xref or flag
-PASS type_ids: 0 total, 0 missing evidence
+PASS type_ids: 484 total, 0 missing evidence
 PASS ingest: functions.jsonl rows=215247 == registry rows=215247
 
 py -3 tools/symbols/coverage.py --report
-functions=215247 strings=90641 type_ids=0 globals=91977 findings=0
+functions=215247 strings=90641 type_ids=484 globals=91977 findings=0
 unknown bucket               = 198214   (must be 0)  MISSING
 unnamed-without-reason       = 0        ok
 confidence NULL              = 0        ok
@@ -277,8 +287,9 @@ claims and both are true.
 | Item | State | Reason | Next step |
 |---|---|---|---|
 | Descriptor registry entry count | `UNMEASURED` | no dense static array; runtime-built (§7) | W1 after P3 type import, or a live probe of the registry object |
-| PE exports | `UNMEASURED` | dump has no export directory; on-disk `.text` is packed | parse the on-disk exe's export directory |
-| Import *names* | pending | no PE header, no live session | P4-2 live probe: map slot pointer → module + export |
+| PE exports | **measured** (ACU-RE-0041) | on-disk export directory is file-backed: 13 names, 12 non-zero RVAs | done |
+| Import *names* | pending | the packer fills the IAT at runtime; the PE lists 30 modules / ~35 functions | P4-2 live probe: map slot pointer → module + export |
+| 13th export name entry | absent | function RVA 0; name RVA resolves into `.UBX1` ciphertext | none — recorded, not guessed |
 | 47,148 frameless functions | no unwind | expected: a frameless function needs no unwind record | none — this is the correct explanation |
 | 362 frame-anomaly functions | unexplained | frame prologue but no `.pdata` entry | decompile a sample; possibly hand-written asm |
 | 1,617 IDB starts inside a `.pdata` range | boundary disagreement | IDA split/started mid-function | reconcile in the naming pass |
@@ -311,4 +322,10 @@ py -3 tools\symbols\coverage.py --report
 # 4. Type ids
 py -3 tools\symbols\type_ids.py counts
 py -3 tools\symbols\type_ids.py reconcile
+py -3 tools\symbols\type_ids.py load
+
+# 5. PE surface + names (run AFTER ingest; the registry is the source of truth)
+py -3 tools\symbols\pe_surface.py
+py -3 tools\symbols\names_exports.py            # writes rows, emits local\symbols\rename-batch.txt
+# then via MCP: rename(dry_run) -> rename -> force_recompile -> idb_save -> re-run step 1 and diff
 ```

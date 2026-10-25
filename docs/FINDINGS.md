@@ -3,7 +3,14 @@
 Census baseline: [ACU-RE-0040](findings/ACU-RE-0040-whole-binary-census-p0.md) is the first
 whole-binary count — 215,247 IDB functions (the hand-off's 215,244 is a stale sample of a list
 that drifts +1 per open), 90,641 strings, 198,214 unclassified (92.1 %), and `.pdata` proves the
-IDB misses ≥1,904 real function starts. Ledger: [COVERAGE.md](COVERAGE.md).
+IDB misses ≥1,983 real function starts. Ledger: [COVERAGE.md](COVERAGE.md).
+
+First recovered symbols: [ACU-RE-0041](findings/ACU-RE-0041-pe-export-surface-and-graphiclibfacade.md)
+reads the on-disk export directory — the engine's own DLL name is `scimitar_engine_win64_f.exe` —
+and lands 12 names from the binary's export table: the `scimitar::GraphicLibFacade` ctor, dtor,
+`operator=`, vftable (3 slots) and two virtuals, plus `GetSP`, `GetBP`, `GetDataBufferSize`,
+`InitBufferSynchro`, `ReadData`, `WriteData` and `InstantiateGraphicLibFacade`. Every function RVA
+was confirmed as an IDB start; the rename changed exactly 12 rows and no count.
 
 Corpus identity: [ACU-RE-0031](findings/ACU-RE-0031-corpus-binary-identity.md) binds the
 mapped runtime image and the function export to installed `ACU.exe` by SHA-256, PE
@@ -68,7 +75,8 @@ Link bulky raw evidence in ignored `outputs/` with identity and reproduction ste
 | ACU-RE-0011 | [Clustered vertex attribute decode and the first character render](findings/ACU-RE-0011-clustered-vertex-decode.md) | Vertex layouts and position scale validated against stored cluster boxes; Arno renders in a synthetic grey arena; axes/winding/skinning unresolved |
 | ACU-RE-0012 | [Clustered mesh descriptor and draw-primitive layout](findings/ACU-RE-0012-clustered-mesh-layout.md) | 52 B cluster / 36 B draw-primitive records typed and validated on 15 meshes; descriptor vertex bases correct a stale `min_index`; bit-mask semantics still unresolved |
 | ACU-RE-0013 | [Material and diffuse texture chain](findings/ACU-RE-0013-material-texture-chain.md) | Typed materials/sets/selectors, nonboolean reference scope; nineteen Arno parts bind eight materials and seven diffuse textures in an inspected grey scene |
-| ACU-RE-0040 | [Whole-binary census of ACU.exe 1.5.0](findings/ACU-RE-0040-whole-binary-census-p0.md) | 215,247 functions / 90,641 strings / 484 type ids; `.pdata` 263,663 reconciles both sides; IDB misses ≥1,904 starts; the "descriptor table" is a pointer, not an array |
+| ACU-RE-0040 | [Whole-binary census of ACU.exe 1.5.0](findings/ACU-RE-0040-whole-binary-census-p0.md) | 215,247 functions / 90,641 strings / 484 type ids; `.pdata` 263,663 reconciles both sides; IDB misses ≥1,983 starts; the "descriptor table" is a pointer, not an array |
+| ACU-RE-0041 | [PE export surface and the GraphicLibFacade cluster](findings/ACU-RE-0041-pe-export-surface-and-graphiclibfacade.md) | 12 named symbols from the binary's own export table (`scimitar_engine_win64_f.exe`), vftable 3 slots, 30 import modules; rename changed 12 rows and nothing else |
 
 Humanoid extension: [ACU-RE-0014](findings/ACU-RE-0014-humanoid-skeleton.md)
 adds complete male/base payload reads and four modifier schemas; runtime solver

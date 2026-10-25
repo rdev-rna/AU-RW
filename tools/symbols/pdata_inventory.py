@@ -91,6 +91,25 @@ def reconcile(entries, funcs):
     covered = {en["begin"] for en in matched_plain} | {en["begin"] for en in matched_chain}
     idb_no_unwind = [f for f in funcs if f["rva"] not in covered]
 
+    # Does an address fall inside any IDB function? "Begin is not a function
+    # start" and "begin is claimed by no function at all" are very different
+    # claims, and only the second one is evidence of a missing function.
+    def idb_container(addr):
+        j = bisect.bisect_right(starts, addr) - 1
+        while j >= 0:
+            r, e = iv[j]
+            if r <= addr < e:
+                return r
+            if addr - r > 0x40000:
+                break
+            j -= 1
+        return None
+
+    plain_inside = [en for en in only_plain if idb_container(en["begin"]) is not None]
+    plain_outside = [en for en in only_plain if idb_container(en["begin"]) is None]
+    chain_inside = [en for en in only_chain if idb_container(en["begin"]) is not None]
+    chain_outside = [en for en in only_chain if idb_container(en["begin"]) is None]
+
     # Sorted pdata ranges, to test whether an IDB start sits inside a real
     # function (a boundary disagreement rather than a missing unwind record).
     pbegins = sorted(en["begin"] for en in entries if en["begin"] < en["end"])
@@ -132,11 +151,12 @@ def reconcile(entries, funcs):
         else:
             anomaly.append(f)
 
-    # For pdata-only non-chain entries: do they at least look like code starts?
+    # For pdata-only non-chain entries with no owning IDB function: do they at
+    # least look like code starts?
     prologue = {0x48, 0x40, 0x4C, 0x53, 0x55, 0x56, 0x57, 0x41, 0x44}
     looks_like_code = 0
     image = open(ARGS.image, "rb").read()
-    for en in only_plain:
+    for en in plain_outside:
         if en["begin"] < len(image) and image[en["begin"]] in prologue:
             looks_like_code += 1
 
@@ -148,6 +168,10 @@ def reconcile(entries, funcs):
         "pdata_only_chain": len(only_chain),
         "pdata_only_plain": len(only_plain),
         "pdata_only_plain_looks_like_code": looks_like_code,
+        "pdata_only_plain_inside_idb_function": len(plain_inside),
+        "pdata_only_plain_outside_any_idb_function": len(plain_outside),
+        "pdata_only_chain_inside_idb_function": len(chain_inside),
+        "pdata_only_chain_outside_any_idb_function": len(chain_outside),
         "idb_functions": len(funcs),
         "idb_matched": len(matched_plain) + len(matched_chain),
         "idb_no_unwind": len(idb_no_unwind),

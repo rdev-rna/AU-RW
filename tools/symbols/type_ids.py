@@ -212,6 +212,48 @@ def table(image_path, repo, base=0x4EA3810, end=0x527F000):
     }))
 
 
+def load(repo, db_path):
+    """Populate the registry's type_id table from the asset index (P0-4).
+
+    Only fields the index actually measures are written; ``size`` and
+    ``reader_rva`` stay NULL because the descriptor layout is not decoded yet
+    (ACU-RE-0040 §7). Writing a guess here would poison W1.
+    """
+    labels, scan = load_ids(repo)
+    db = os.path.join(repo, "local", "asset_index.sqlite")
+    con = sqlite3.connect("file:%s?mode=ro" % db.replace("\\", "/"), uri=True)
+    rows = con.execute("SELECT type_id, label, category, confidence, rows, named_rows "
+                       "FROM type_label").fetchall()
+    con.close()
+
+    reg = sqlite3.connect(db_path)
+    reg.execute("PRAGMA journal_mode=WAL")
+    reg.execute("DELETE FROM type_id")
+    n_scan = 0
+    for tid, label, category, confidence, n_rows, named in rows:
+        in_scan = tid in scan
+        n_scan += in_scan
+        reg.execute(
+            "INSERT OR REPLACE INTO type_id (id_hex, name, size, reader_rva, index_count, "
+            "scan_count, evidence) VALUES (?,?,?,?,?,?,?)",
+            (tid, label, None, None, n_rows, 1 if in_scan else 0,
+             "asset_index.sqlite type_label (confidence=%s, category=%s, named_rows=%s); "
+             "scan_count from local/scan-paris/summary.json" % (confidence, category, named)))
+    reg.commit()
+    total = reg.execute("SELECT COUNT(*) FROM type_id").fetchone()[0]
+    miss_ev = reg.execute("SELECT COUNT(*) FROM type_id WHERE evidence IS NULL").fetchone()[0]
+    reg.close()
+    print(json.dumps({
+        "type_id_rows": total,
+        "in_paris_scan": n_scan,
+        "not_in_paris_scan": total - n_scan,
+        "missing_evidence": miss_ev,
+        "size_known": 0,
+        "reader_known": 0,
+        "note": "size/reader_rva are NULL: descriptor layout is not decoded (ACU-RE-0040 §7)",
+    }, indent=2))
+
+
 def counts(repo, image_path):
     db = os.path.join(repo, "local", "asset_index.sqlite")
     uri = "file:%s?mode=ro" % db.replace("\\", "/")
@@ -240,6 +282,7 @@ def main():
     sub.add_parser("probe")
     sub.add_parser("counts")
     sub.add_parser("reconcile")
+    sub.add_parser("load")
     d = sub.add_parser("dump")
     d.add_argument("--start", type=lambda x: int(x, 0), required=True)
     d.add_argument("--len", type=lambda x: int(x, 0), default=0x100)
@@ -251,6 +294,8 @@ def main():
         counts(args.repo, image)
     elif args.cmd == "reconcile":
         reconcile(image, args.repo)
+    elif args.cmd == "load":
+        load(args.repo, os.path.join(args.repo, "local", "symbols", "acu_symbols.sqlite"))
     elif args.cmd == "dump":
         dump(image, args.start, args.len)
 
