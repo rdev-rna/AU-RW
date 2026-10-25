@@ -24,7 +24,12 @@ vtables are packed back-to-back here and engine classes carry no RTTI.
 literals: a 799-technique shader registry (W7), the 602-case animation exit-state switch with 946
 callers (W10), a 171-message net encoder and user-storage dispatcher (W14), frame-graph
 registration and a profiler table (W3), and two libcurl routines showing HTTP is statically
-linked. 208,931 functions remain anonymous; 11,047 reference strings and are the next targets. Nothing in the binary is named: 208,890 `sub_*`, 6,349 `nullsub_*`,
+linked. 208,931 functions remain anonymous; 11,047 reference strings and are the next targets.
+
+Enumerable tables (2026-10-25): [ACU-RE-0044](findings/ACU-RE-0044-enumerable-tables-dxbc-and-anim-states.md) extracts the
+first usable data oracles — 181 shader-technique registrations, **176 of them DXBC containers** whose
+size field equals the container's own total (245,152 B), and three animation state enums (**602
+/ 98 / 96**, ids contiguous from 1, no gaps) — committed as CSV under `docs/references/`. Nothing in the binary is named: 208,890 `sub_*`, 6,349 `nullsub_*`,
 8 others.
 
 Latest (2026-10-22, corpus binding): **the mapped corpus is bound to this installed
