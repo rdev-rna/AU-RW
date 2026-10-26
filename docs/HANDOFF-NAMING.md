@@ -11,7 +11,7 @@ Read this whole document before naming anything. Read
 
 ## 0. The goal, stated as a counting claim
 
-Naming is finished when **every one of the 215,358 functions** in `ACU.exe` (SHA-256
+Naming is finished when **every one of the 215,377 functions** in `ACU.exe` (SHA-256
 `748ABDC6456397FE7D8080F975F2A5ED3123BCE548E7BF1C68B23F47E8B27E40`) is in exactly one of three
 states, with admissible evidence for each:
 
@@ -30,17 +30,17 @@ game without `hypothesis` confidence. A wrong name poisons every later decompile
 
 ---
 
-## 1. State at the start of this hand-off (2026-10-26)
+## 1. Naming state (updated after ACU-RE-0052, 2026-10-26)
 
 | class | count | evidence |
 |---|---|---|
-| **named, semantic** | **65** | read + judged, one finding each (ACU-RE-0041…0050) |
+| **named, semantic** | **96** | read + judged, one finding each (ACU-RE-0041…0052) |
 | named, structural slot label | 60,208 | `acu_fpt_<table>::virtual_0x<off>` — table membership, `hypothesis` |
 | named, thunk label | 6,266 | `acu_thunk_to_<target>` — census `jump_target`, `observed` |
-| **named total** | **66,539 (30.9 %)** | |
-| unnamed, `unknown` | **105,012** | no literal, no table slot, no distinctive callee |
+| **named total** | **66,570 (30.9 %)** | |
+| unnamed, `unknown` | **105,030** | no literal, no table slot, no distinctive callee |
 | unnamed, `unreferenced_anonymous` | 33,102 | no caller, no data ref, no table slot, no string |
-| unnamed, `game` (string-anchored) | **7,792** | ≥1 non-library literal — **the tractable group** |
+| unnamed, `game` (string-anchored) | **7,793** | ≥1 non-library literal — **the tractable group** |
 | `not_a_function` | 2,823 | single `retf`/`iret`/`hlt` — misdecoded data |
 | `thunk` (named) / `library:*` / `import_stub` | 6,280 / 138 / 3 | bucketed |
 
@@ -56,8 +56,8 @@ Session log: [`status/138-census-and-naming-session.md`](status/138-census-and-n
 
 | class | count | method | observed rate | estimate |
 |---|---|---|---|---|
-| `game` (string-anchored) | **7,792** | decompile, read literals, judge | ~1 name per 1–2 functions read | **30–50 h** |
-| `unknown` | **105,012** | decompile + read each; no shortcut exists | ~15 names per 15-function batch | **500+ h** |
+| `game` (string-anchored) | **7,793** | decompile, read literals, judge | ~1 name per 1–2 functions read | **30–50 h** |
+| `unknown` | **105,030** | decompile + read each; no shortcut exists | ~15 names per 15-function batch | **500+ h** |
 | `unreferenced_anonymous` | 33,102 | nothing to derive from; **disposition is the correct end state** | — | audit only |
 | `not_a_function` | 2,823 | must not be named | — | done |
 | library / import | 141 | signature match or live probe | — | low priority |
@@ -335,10 +335,9 @@ the session that wrote it.
 
 ```
 target        ACU.exe 748ABDC6…E8B27E40   IDB local/dump/ACU_dump_raw.i64 (image base 0)
-functions     215,358
-named         66,539   = 65 semantic + 60,208 structural + 6,266 thunk
-unnamed       148,819  = 105,012 unknown + 33,102 unreferenced + 7,792 string-anchored
-                        + 2,823 not-a-function + 140 library/import
+functions     215,377
+named         66,570   = 96 semantic + 60,208 structural + 6,266 thunk
+unnamed       148,807  (= 215,377 - 66,570)
 loop          pick 8-10 -> read -> proposals-<X>.jsonl -> review -> apply_names.py (dry-run, apply)
               -> rename -> force_recompile -> idb_save -> census -> ingest -> classify -> dispose
               -> label_slots -> label_thunks -> coverage --check -> commit

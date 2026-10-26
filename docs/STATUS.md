@@ -75,6 +75,23 @@ caught a duplicate `ride` dispatcher (`0x1372280` states vs `0x1372db0` actions)
 carry semantic names** (66,556 named in total); `unknown` unchanged at 105,012. Counts valid for
 IDB sha256 `3daa7cf8...7506` and functions.jsonl sha256 `8c1e2a5e...3ea0c7`.
 
+Naming batch 6 (2026-10-26): [ACU-RE-0052](findings/ACU-RE-0052-naming-batch6-club-ui-online-content-and-havok-reflection.md) adds 14 names — the
+Club UI pair (`0x8bced0` is a real constructor; its table builder `0x8bbde0` is *inferred* to be a
+method of the same class, ownership unproven because the engine classes carry no RTTI), the
+online-service init cluster (action/reward ids, the environment table, 31 ULC entitlements) whose
+sole recorded caller is reader-identified as `sub_24C36F0` and is the next target, the matchmaking V1 method dispatcher, and three data
+oracles for the rewrite: Havok registering its own member names (`hknpWorldCinfo`, 28 entries at
+40 B stride — end address unreconciled, U1), the vertex-stream decoder (channel width → array type, `byteOffset = 4*n`) with
+`CM_GLOBAL`/`CM_LOCAL_4`/`CM_LOCAL_2`. A three-way "zero callers" taxonomy — `lea`/tail-thunk in
+an unanalysed region, tail jump from real code, no reference anywhere in this IDB (no call xref,
+no `lea`, no stored pointer) — shows `dispose.py`'s
+`unreferenced_anonymous` needs all three negative checks. A **debug cheat menu** (`0xea52a0`,
+54 string literals from which the entries are built: "Nuke Enemies", "Spawn Debug Horse", "God Mode :") ships in the exe; its enabling gate
+is unknown and no reachability is claimed. **96 functions carry semantic names** (66,570 named in
+total, 7 corroborated / 7 observed, 0 hypothesis this batch); `unknown` 105,030 is drift from
+215,358 → 215,377 functions, not disposal. Counts valid for IDB sha256 `c52df8d8...b7465` and
+functions.jsonl sha256 `40c2c2ac...5e8a3`.
+
 Latest (2026-10-22, corpus binding): **the mapped corpus is bound to this installed
 build by headers and resources; code identity is unavailable and unverified**
 ([ACU-RE-0031](findings/ACU-RE-0031-corpus-binary-identity.md), ACU-003 done, #33).

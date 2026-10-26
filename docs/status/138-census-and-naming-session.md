@@ -179,3 +179,98 @@ functions.jsonl sha256 8c1e2a5eff8bbfb335ae4179ecc2be7904c345d5aef94cc174a1c01b7
 ```
 
 `coverage --check` PASS; `unknown` unchanged because all 17 sat in the `game` bucket.
+
+## Naming batch 6 (2026-10-26)
+
+**Targets.** 14 functions across W3, W6, W8, W12, W13, W14, chosen by string-literal anchoring:
+the Club UI pair, three online-service initialisers, the matchmaking V1 dispatcher, the net
+protocol message dispatcher, the cheat-menu builder, the content-name classifier, the reward flag
+table, the stats metric registration, and the three geometry/physics oracles (Havok member
+reflection, vertex streams, post-build validation).
+
+**Results.** Registry `GROUP BY confidence` after ingest: **7 `corroborated`, 7 `observed`,
+0 `hypothesis`**.
+
+| RVA | name | conf | W | size | callers |
+|---|---|---|---|---|---|
+| `0x8bced0` | `acu_ui_club_menu_ctor` | corroborated | W13 | 4121 | 0 |
+| `0x8bbde0` | `acu_ui_build_club_notification_table` | observed | W13 | 4325 | 0 |
+| `0x2532680` | `acu_online_register_actions_and_rewards` | observed | W14 | 5928 | 1 |
+| `0x24c4c90` | `acu_online_build_environment_table` | observed | W14 | 5402 | 1 |
+| `0x252caf0` | `acu_ulc_catalog_init` | observed | W14 | 6551 | 1 |
+| `0x2342470` | `acu_matchmaking_dispatch_method_v1` | corroborated | W14 | 2443 | 0 |
+| `0x311a90` | `acu_net_dispatch_protocol_message` | observed | W14 | 6274 | 0 |
+| `0xf56da0` | `acu_content_classify_name_tokens` | corroborated | W3 | 1881 | 2 |
+| `0x107a770` | `acu_rewards_init_name_flag_table` | corroborated | W13 | 4479 | 2 |
+| `0x250e510` | `acu_stats_register_mission_metrics` | observed | W12 | 1392 | 1 |
+| `0x2a76fa0` | `acu_havok_register_hknpworldcinfo_members` | corroborated | W8 | 2770 | 1 |
+| `0x2a68b00` | `acu_mesh_build_vertex_streams` | corroborated | W6 | 3783 | 0 |
+| `0x2af5020` | `acu_geometry_report_build_stats` | corroborated | W6 | 4298 | 1 |
+| `0xea52a0` | `acu_cheat_build_menu_entries` | observed | W13 | 10843 | 1 |
+
+**Corrections (both settled by querying the DB, not by argument).**
+
+1. **Confidence split: 7/7, not 6/8.** Review notes carried two different splits. `SELECT confidence,
+   COUNT(*) ... WHERE rva IN (...)` returns `corroborated 7, observed 7, hypothesis 0`. The
+   `corroborated` seven are `0x8bced0`, `0x2af5020`, `0x2a76fa0`, `0x2a68b00`, `0x2342470`,
+   `0x107a770`, `0xf56da0`.
+2. **Semantic names: 96, and the "82" is an arithmetic trap.** `named` 66,570 − `acu_fpt_*` 60,208
+   − `acu_thunk*` labels 6,266 = 96. Subtracting the **bucket** `thunk` (6,280 rows, because 14
+   thunk rows are still unnamed — the `label_thunks` gap) gives 82, which is batch 5's number. The
+   identity `96 + 60,208 + 6,266 = 66,570` closes exactly.
+3. **Drift 215,358 → 215,377 (+19).** Auto-analysis on save, no deliberate edit: +18 `unknown`,
+   +1 `game`, +1 `fptr_table_member`. The batch-5 state block's eight bucket numbers sum to
+   215,357 against its own 215,358 total, so one of them was already off by one — recorded rather
+   than smoothed over.
+
+**Rejected / undecided.**
+
+- The Club pair is **not** asserted to be one class. `0x8bced0` is a constructor (vtable
+  `0x2EE6390`, base `0x8C2070`, members `0x2E88FF0`); `0x8bbde0` builds the notification table
+  through the same three helpers. The ownership is an explicit inference, because the engine
+  classes carry no RTTI. Action item: check `0x8bbde0` against vtable `0x2EE6390` slots.
+- The 29 `MatchmakingProtocol::*_V1` literals do **not** name `0x2342470`'s owner: each block only
+  builds a key, tests it, and on success calls one shared routine then exits. A
+  `..._V1_handler` style name would be wrong.
+- No cheat-menu reachability claim: the enabling gate was not found.
+- `dispose.py --apply` was a no-op (`share_disposed 0.0`) because dispositions persist and
+  `--force` was not passed. Expected behaviour, not a regression.
+
+**Machinery lessons.**
+
+- `apply_names.py` still writes `rename-batch.txt` at one fixed default path (batch 5 M1, unfixed).
+- One shared IDB session per batch was used; no lost rename, no save conflict.
+- `label_thunks` still 14 unnamed with 0 resolvable targets — that is what makes the
+  6,280-vs-6,266 distinction above possible.
+- The registry `evidence` column mixes census generations (115,581 rows stamped `29377E0A…`,
+  19 stamped `40C2C2AC…`); "grep the current export sha" is not a way to count rows.
+
+**Open items.**
+
+- Vtable check for `0x8bbde0` vs `0x2EE6390` (converts the inference into a `Class::virtual_0x`).
+- Name the next target — sole recorded caller of the three online-service initialisers,
+  reader-identified as `sub_24C36F0`.
+- Enumerate Havok member reflection from the 28 writes into `0x526BB80` (40 B stride; end address
+  unreconciled, U1); re-derive
+  the true end address, which does not reconcile with the recorded `0x526BFC0`.
+- Find the cheat-menu gate before assuming the menu is usable in a test harness.
+- Audit `unreferenced_anonymous` (33,102) with three negative checks: no call xref, no `lea`-style
+  data xref, no stored absolute pointer of either width. A bare 32-bit immediate equal to the RVA is
+  not a reference. Observed patterns: `lea` in unanalysed
+  region (`0x311a90` at `0x390c9d`), tail thunks (`0x8a4dc0`, `0x8adbc0`), tail jump from real
+  code (`0x264aa15`), and two rows with no reference anywhere in this IDB — no call xref, no `lea`,
+  no stored pointer — (`0x2342470`, `0x2a68b00`).
+
+**State after batch 6.**
+
+```
+functions 215,377   named 66,570 (30.9 %)   unnamed 148,807
+  semantic 96 + structural 60,208 + thunk 6,266
+  unknown 105,030   unreferenced 33,102   game 7,793
+  not_a_function 2,823   thunk 6,280   library 138   import_stub 3
+IDB sha256 c52df8d82c0fc01af2e02e0a4efa4c3fa4ba5badc176cbd99902ccb3facb7465
+functions.jsonl sha256 40c2c2ac47d2a0288e31ccd3147297956f2f4684b14190c5455c164b9645e8a3
+```
+
+`coverage --check` PASS (215377 / 105030 / bucket NULL 0 / confidence NULL 0); `unknown` moved only
+by drift.
