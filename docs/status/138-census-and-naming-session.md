@@ -11,7 +11,7 @@ and report. The session ran well past step 4 into the naming programme.
 
 ## What was produced
 
-**Eleven findings, ACU-RE-0040 … 0050**, all with binary SHA-256, image base, RVAs and exact
+**Twelve findings, ACU-RE-0040 … 0051**, all with binary SHA-256, image base, RVAs and exact
 commands:
 
 | id | subject |
@@ -27,6 +27,7 @@ commands:
 | 0048 | 60,204 structural slot labels and the mechanical ceiling |
 | 0049 | naming batch 3: four movement-context dispatchers, view task graph, OpenSSL/libcurl/SQLite |
 | 0050 | naming batch 4: the twelve frame-graph declarators complete, exit-state pop routine |
+| 0051 | naming batch 5: exit-state dispatch family complete, ride-action dispatcher, AI socket CRC32 hash tables, net message-slot binders |
 
 **Tooling** (all in `tools/symbols/`, committed): `census.py` (IDAPython export),
 `pdata_inventory.py`, `type_ids.py`, `pe_surface.py`, `names_exports.py`, `apply_names.py`,
@@ -92,3 +93,89 @@ is the one-command path once the database is free and no session holds it.
 
 `docs/HANDOFF-NAMING.md` — the per-function naming programme, its loop, its budgets, its quality
 bar, and the definition of done.
+
+---
+
+## Naming batch 5 (2026-10-26)
+
+**Targets.** 17 functions across W1, W10, W11, W12, W13, W14, all picked by string-literal
+anchoring: the two net message-slot binders, three exit-state dispatchers (lockpick, haystack,
+ride-action), the two AI socket hash-table initialisers, and nine
+formatters/classifiers/serialisers/predicates.
+
+**Results.** Registry confidence `GROUP BY` after ingest: 13 `observed`, 3 `corroborated`,
+1 `hypothesis`.
+
+| RVA | name | confidence | W | size | callers |
+|---|---|---|---|---|---|
+| `0x4a4580` | `acu_net_bind_fight_message_slots` | corroborated | W14 | 20502 | 0 |
+| `0x6f9320` | `acu_combat_evaluate_attack_property_nodes` | hypothesis | W12 | 16318 | 2 |
+| `0x7029a0` | `acu_combat_action_type_to_name` | observed | W12 | 484 | 1 |
+| `0x8d8510` | `acu_input_button_binding_token_lookup` | observed | W11 | 544 | 2 |
+| `0xa51bc0` | `acu_net_bind_guard_state_message_slots` | corroborated | W14 | 10331 | 0 |
+| `0xf122a0` | `acu_inventory_classify_item_kind` | observed | W13 | 1843 | 1 |
+| `0xf3ae40` | `acu_mission_validate_oom_flags` | observed | W12 | 586 | 1 |
+| `0x1372db0` | `acu_ride_action_exit_state_dispatch` | corroborated | W10 | 548 | 52 |
+| `0x168cf20` | `acu_lockpick_exit_state_dispatch` | observed | W10 | 912 | 42 |
+| `0x17246c0` | `acu_haystack_exit_state_dispatch` | observed | W10 | 862 | 24 |
+| `0x25108a0` | `acu_serialize_describe_actor_state` | observed | W1 | 599 | 1 |
+| `0x2510c40` | `acu_inventory_write_loadout_fields` | observed | W1 | 908 | 1 |
+| `0x2526ee0` | `acu_net_format_session_states` | observed | W14 | 915 | 0 |
+| `0x2771f80` | `acu_debug_format_watch_value` | observed | W1 | 2815 | 11 |
+| `0x2887740` | `acu_net_errno_format_message` | observed | W14 | 759 | 2 |
+| `0x2da6e20` | `acu_anim_build_ai_pos_hash_table` | observed | W10 | 459 | 0 |
+| `0x2da6ff0` | `acu_anim_build_ai_rot_hash_table` | observed | W10 | 459 | 0 |
+
+**What was rejected, and why.** One name only carries `hypothesis`,
+`acu_combat_evaluate_attack_property_nodes` (`0x6f9320`), because its topology is observed but its
+semantics are not: 27 combat-property literals and a callee `0x6f5450` with the same 12-argument
+double-valued shape. No row was disposed as `not_a_function`; the two 10-20 KB, 0-caller,
+78/34-string net binders are **code**, so size plus caller count is not sufficient evidence for a
+blob.
+
+**Two verification corrections.**
+
+1. **25 slots, not 23.** The AI socket arrays are 25 dwords each
+   (`0x51B3280..0x51B32E0`, `0x51B32F0..0x51B3350`) for `AI_Pos_00..24` / `AI_Rot_00..24`; the
+   first pass undercounted the stores. Three dwords at `0x51B32E4..0x51B32EF` between the arrays
+   are written by neither function — unaccounted, not padding.
+2. **`pop_ledge` is shared.** `0x163a9b0` (named `acu_anim_exit_state_pop_ledge` in batch 4) is the
+   pop target of the **lockpick** dispatcher for all 31 cases; it has 11 callers and is 95 B
+   (ACU-RE-0050 measured the same 95-byte body for the four pop entry points). It is not a
+   ledge-private body; ACU-RE-0050's four suffixes are context associations, not ownership. Whether
+   all six dispatchers share it is unresolved (see open items). Note that the 42-caller figure
+   belongs to the lockpick *dispatcher* `0x168cf20`, not to the pop.
+
+**Machinery lessons.**
+
+- `apply_names.py` writes `local/symbols/rename-batch.txt` at one fixed default path, so each batch
+  clobbers the previous list. Pass an explicit per-batch `--batch` path.
+- Three rows are registry-only names (`ida_name` still `sub_*`: `0x4a4580`, `0xa51bc0`,
+  `0x6f9320`); the post-ingest re-apply is what keeps the registry authoritative.
+- Parallel readers opened extra IDA sessions. One shared session per batch is the convention.
+- `label_thunks` still reports 14 unnamed thunk rows with 0 resolvable targets (pre-existing).
+
+**Open items.**
+
+- Is `0x163a9b0` shared by all six exit-state dispatchers, or only by lockpick + ledge?
+- The haystack dispatcher's pop callee identity (29 cases, 24 callers) — not asserted.
+- Invocation path of the AI socket initialisers (0 callers; IDA warns "write access to const
+  memory" for both target ranges).
+- `dispose.py`'s `unreferenced_anonymous` (33,102 rows) may contain false positives: the net
+  binders' only refs are `lea` inside unanalysed generated stubs (`48 8D 1D` at `0x4ef584`, stride
+  `0x12F`; `4C 8D 3D` at `0xadf734`). The criterion should be "no caller AND no `lea`-style data
+  xref", not "no caller".
+- Semantics of the combat property nodes.
+
+**State after batch 5.**
+
+```
+functions 215,358   named 66,556 (30.9 %)   unnamed 148,802
+  semantic 82 + structural 60,208 + thunk 6,266
+  unknown 105,012   unreferenced 33,102   game 7,792
+  not_a_function 2,823   thunk 6,280   library 138   import_stub 3
+IDB sha256 3daa7cf8135c4a3da6dae126f1497648c2ee40684d16effe1b94764eebcb7506
+functions.jsonl sha256 8c1e2a5eff8bbfb335ae4179ecc2be7904c345d5aef94cc174a1c01b7e3ea0c7
+```
+
+`coverage --check` PASS; `unknown` unchanged because all 17 sat in the `game` bucket.

@@ -19,12 +19,12 @@ Two exports from one saved DB are byte-identical, so a difference always means t
 
 | Item | Value |
 |---|---|
-| Snapshot | 2026-10-26, ACU-RE-0050 naming batch 4 applied |
-| IDB sha256 | `70cc5f46c131ec80037124e7ec439bd17a9108c1cd6ffa5c45084ad38f9c3dce` |
-| `functions.jsonl` sha256 | `538460677a3419258218d6324e9bef65e5156da1b831e426190182d0da2ebcd0` |
+| Snapshot | 2026-10-26, ACU-RE-0051 naming batch 5 applied |
+| IDB sha256 | `3daa7cf8135c4a3da6dae126f1497648c2ee40684d16effe1b94764eebcb7506` |
+| `functions.jsonl` sha256 | `8c1e2a5eff8bbfb335ae4179ecc2be7904c345d5aef94cc174a1c01b7e3ea0c7` |
 | functions | **215358** |
 | …unknown | **105012** |
-| …named | **66539** — 65 semantic + 60208 structural + 6266 thunk labels |
+| …named | **66556** — 82 semantic + 60208 structural + 6266 thunk labels |
 | strings | 90,641 (21,197 with an xref) |
 | type ids | 484 |
 | globals | 91,977 |
@@ -95,7 +95,7 @@ it bounds how many real function starts the IDB *misses*.
 |---|---|
 | `sub_*` (anonymous) | 148,802 |
 | `nullsub_*` | 6,349 |
-| **Semantic names** (ACU-RE-0041..0050) | **65** |
+| **Semantic names** (ACU-RE-0041..0051) | **82** |
 | **Structural slot labels** (`acu_fpt_<table>::virtual_0x<off>`, ACU-RE-0048) | **60208** |
 | Other names (`__alloca_probe` x2, six chained `j_*_nullsub_*` thunks) | 8 |
 

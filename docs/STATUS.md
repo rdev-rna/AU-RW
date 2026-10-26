@@ -67,6 +67,14 @@ split/reflection pass nodes; and three third-party libraries are statically link
 OpenSSL, libcurl and SQLite (`sqlite3Pragma`, 612 blocks). 52 functions carry semantic names. Nothing in the binary is named: 208,890 `sub_*`, 6,349 `nullsub_*`,
 8 others.
 
+Naming batch 5 (2026-10-26): [ACU-RE-0051](findings/ACU-RE-0051-naming-batch5-exit-dispatch-and-ai-socket-hashes.md) adds 17 names —
+the exit-state dispatcher family is complete (lockpick 31 states, haystack 29, ride actions 30,
+all inferred to funnel into one indexed pop), the net message-slot binders, and 50 AI socket names whose
+ids are **CRC32** (`0x2759cf0`, seed `0xFFFFFFFF`) over `AI_Pos_00..24` / `AI_Rot_00..24`. Review
+caught a duplicate `ride` dispatcher (`0x1372280` states vs `0x1372db0` actions). **82 functions
+carry semantic names** (66,556 named in total); `unknown` unchanged at 105,012. Counts valid for
+IDB sha256 `3daa7cf8...7506` and functions.jsonl sha256 `8c1e2a5e...3ea0c7`.
+
 Latest (2026-10-22, corpus binding): **the mapped corpus is bound to this installed
 build by headers and resources; code identity is unavailable and unverified**
 ([ACU-RE-0031](findings/ACU-RE-0031-corpus-binary-identity.md), ACU-003 done, #33).
