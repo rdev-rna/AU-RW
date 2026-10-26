@@ -11,7 +11,7 @@ Read this whole document before naming anything. Read
 
 ## 0. The goal, stated as a counting claim
 
-Naming is finished when **every one of the 215,377 functions** in `ACU.exe` (SHA-256
+Naming is finished when **every one of the 215,381 functions** in `ACU.exe` (SHA-256
 `748ABDC6456397FE7D8080F975F2A5ED3123BCE548E7BF1C68B23F47E8B27E40`) is in exactly one of three
 states, with admissible evidence for each:
 
@@ -30,15 +30,15 @@ game without `hypothesis` confidence. A wrong name poisons every later decompile
 
 ---
 
-## 1. Naming state (updated after ACU-RE-0052, 2026-10-26)
+## 1. Naming state (updated after ACU-RE-0053, 2026-10-26)
 
 | class | count | evidence |
 |---|---|---|
-| **named, semantic** | **96** | read + judged, one finding each (ACU-RE-0041…0052) |
+| **named, semantic** | **110** | read + judged, one finding each (ACU-RE-0041…0053) |
 | named, structural slot label | 60,208 | `acu_fpt_<table>::virtual_0x<off>` — table membership, `hypothesis` |
 | named, thunk label | 6,266 | `acu_thunk_to_<target>` — census `jump_target`, `observed` |
-| **named total** | **66,570 (30.9 %)** | |
-| unnamed, `unknown` | **105,030** | no literal, no table slot, no distinctive callee |
+| **named total** | **66,584 (30.9 %)** | |
+| unnamed, `unknown` | **105,034** | no literal, no table slot, no distinctive callee |
 | unnamed, `unreferenced_anonymous` | 33,102 | no caller, no data ref, no table slot, no string |
 | unnamed, `game` (string-anchored) | **7,793** | ≥1 non-library literal — **the tractable group** |
 | `not_a_function` | 2,823 | single `retf`/`iret`/`hlt` — misdecoded data |
@@ -57,7 +57,7 @@ Session log: [`status/138-census-and-naming-session.md`](status/138-census-and-n
 | class | count | method | observed rate | estimate |
 |---|---|---|---|---|
 | `game` (string-anchored) | **7,793** | decompile, read literals, judge | ~1 name per 1–2 functions read | **30–50 h** |
-| `unknown` | **105,030** | decompile + read each; no shortcut exists | ~15 names per 15-function batch | **500+ h** |
+| `unknown` | **105,034** | decompile + read each; no shortcut exists | ~15 names per 15-function batch | **500+ h** |
 | `unreferenced_anonymous` | 33,102 | nothing to derive from; **disposition is the correct end state** | — | audit only |
 | `not_a_function` | 2,823 | must not be named | — | done |
 | library / import | 141 | signature match or live probe | — | low priority |
@@ -279,8 +279,11 @@ Do not re-derive these; they are the anchors that make the next batches cheap.
   after-physics). View-side list: `acu_view_register_graphic_tasks` `0x21a3e10`.
 - **Animation (W10)**: global exit-state map `0x18975c0` (602 states), per-context dispatchers
   `0x168d330` parkour / `0x1372280` ride / `0x168dcc0` swim / `0x18f3810` ledge, character/animal
-  name maps `0x1743320` / `0xcc8380`, and the pop routines `0x163aa10` / `0x1732490` / `0x163aa70` /
-  `0x163a9b0` (one 95-byte body, stack slots `+0x50/+0x58/+0x60/+0x70`).
+  name maps `0x1743320` / `0xcc8380`, and the six stack-pop routines
+  `acu_anim_exit_stack_pop_f038` `0x131b2d0` / `_f050` `0x163a9b0` / `_f058` `0x163aa70` /
+  `_f060` `0x163aa10` / `_f068` `0x16e2e60` / `_f070` `0x1732490` - one 95-byte body,
+  `rcx`-relative field pairs `+0x38/+0x42` .. `+0x70/+0x7A`. **Correction (ACU-RE-0053):**
+  six instances, not four, and the ACU-RE-0050 context names were wrong.
 - **Rendering (W7)**: technique registry `0x22f8420` (799 literals), six per-stage registration
   callees, 901 DXBC shaders / 685 distinct; interface in `docs/references/acu-shader-bindings.csv`.
 - **Net (W14)**: encoder `0x69f200`, decoder `0x71f090`, protocol registry `0x3857d0`, result names
@@ -335,9 +338,9 @@ the session that wrote it.
 
 ```
 target        ACU.exe 748ABDC6…E8B27E40   IDB local/dump/ACU_dump_raw.i64 (image base 0)
-functions     215,377
-named         66,570   = 96 semantic + 60,208 structural + 6,266 thunk
-unnamed       148,807  (= 215,377 - 66,570)
+functions     215,381
+named         66,584   = 110 semantic + 60,208 structural + 6,266 thunk
+unnamed       148,797  (= 215,381 - 66,584)
 loop          pick 8-10 -> read -> proposals-<X>.jsonl -> review -> apply_names.py (dry-run, apply)
               -> rename -> force_recompile -> idb_save -> census -> ingest -> classify -> dispose
               -> label_slots -> label_thunks -> coverage --check -> commit

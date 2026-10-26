@@ -19,20 +19,20 @@ Two exports from one saved DB are byte-identical, so a difference always means t
 
 | Item | Value |
 |---|---|
-| Snapshot | 2026-10-26, ACU-RE-0052 naming batch 6 applied |
-| IDB sha256 | `c52df8d82c0fc01af2e02e0a4efa4c3fa4ba5badc176cbd99902ccb3facb7465` |
-| `functions.jsonl` sha256 | `40c2c2ac47d2a0288e31ccd3147297956f2f4684b14190c5455c164b9645e8a3` |
-| functions | **215377** |
-| …unknown | **105030** |
-| …named | **66570** — 96 semantic + 60208 structural + 6266 thunk labels |
+| Snapshot | 2026-10-26, ACU-RE-0053 naming batch 7 applied |
+| IDB (census input copy `E:\acu-census\ACU_census.i64`) sha256 | `99d3fd197bcef5c898bfc4189be15753b2cd38f0f8b81c793503a424937947e5` |
+| `functions.jsonl` sha256 | `5dd05f7f7572e05a6341bfd21f19bae048f9812aaff295f397481d8e6ddce817` |
+| functions | **215381** |
+| …unknown | **105034** |
+| …named | **66584** — 110 semantic + 60208 structural + 6266 thunk labels |
 | strings | 90,641 (21,197 with an xref) |
 | type ids | 484 |
 | globals | 91,977 |
 | `.pdata` entries | 263,663 (1,982 starts still missing from the IDB) |
 
-Drift history: 215,244 (hand-off) → 215,246 → 215,247 → 215,252 → 215,312 → 215,317 → 215,343 → 215358 → **215377**. The jumps are
-re-analysis, one of them triggered by the `.pdata` define of `0x4880`; the 215358 → 215377 step is
-auto-analysis on save with no deliberate edit (ACU-RE-0052 O4).
+Drift history: 215,244 (hand-off) → 215,246 → 215,247 → 215,252 → 215,312 → 215,317 → 215,343 → 215358 → 215377 → **215381**. The jumps are
+re-analysis, one of them triggered by the `.pdata` define of `0x4880`; the 215377 → 215381 step is
+auto-analysis on save with no deliberate edit (ACU-RE-0053 O14).
 
 ---
 
@@ -43,7 +43,7 @@ auto-analysis on save with no deliberate edit (ACU-RE-0052 O4).
 | `ACU.exe` on disk | 30,907,608 B, SHA-256 `748ABDC6456397FE7D8080F975F2A5ED3123BCE548E7BF1C68B23F47E8B27E40` (re-hashed 2026-10-25, matches the hand-off) |
 | On-disk exe layout | **packed**: `.text`/`.rdata`/`.data`/`.pdata` have `RawSize = 0`; the section table survives. `.pdata` virtual size **3,163,956 B at RVA `0x527f000`**; `.UBX1` holds the only large raw payload (30,336,000 B at RVA `0x56ab000`) |
 | Runtime dump | `local/dump/ACU_dump.raw`, 125,980,672 B = `image_size 0x7825000`, PE headers **zeroed** (first 64 B are `00`), RVA == file offset, internal pointers are `0x140000000`-based |
-| IDB | `local/dump/ACU_dump_raw.i64`, md5 `f71033b323db3ca8296f0d14f3d1b726`, sha256 `c52df8d82c0fc01af2e02e0a4efa4c3fa4ba5badc176cbd99902ccb3facb7465`, image base `0x0`, **1 segment** `0x0..0x7825000`, permissions `---` (no execute flag) |
+| IDB | recorded values are the **census input copy** `E:\acu-census\ACU_census.i64`, md5 `f54b2a8f25f8ad244a014a9027187455`, sha256 `99d3fd197bcef5c898bfc4189be15753b2cd38f0f8b81c793503a424937947e5`; the live `local/dump/ACU_dump_raw.i64` is re-saved by the MCP session, so its current hash is informational only. Image base `0x0`, **1 segment** `0x0..0x7825000`, permissions `---` (no execute flag) |
 | Tool | IDA Professional 9.3.26.0213 headless (`idat.exe`), IDAPython 3.14.6; registry on CPython 3.14.6 (`py -3`) |
 
 Consequences that shape every number below:
@@ -61,9 +61,9 @@ Consequences that shape every number below:
 
 | Item | Value |
 |---|---|
-| `get_func_qty()` at open / iterated / at close | **215377 / 215377 / 215377** (snapshot §0) |
-| `functions.jsonl` rows | 215377 |
-| `functions.jsonl` SHA-256 | `29377E0A97B564FF188ECB7188ECCF91C5E5EA0C6B275A944D10C490BCEBF031` — **byte-identical across two independent runs** on fresh copies (determinism oracle). After the ACU-RE-0041 renames the export is `DF75BCE71EFED26E1344891530A190C97B9F494BF9351DA96EF12DFA74531883`; it differs from the pre-rename file in exactly 12 rows, all in the `name` field |
+| `get_func_qty()` at open / iterated / at close | **215381 / 215381 / 215381** (snapshot §0) |
+| `functions.jsonl` rows | 215381 |
+| `functions.jsonl` SHA-256 | `29377E0A97B564FF188ECB7188ECCF91C5E5EA0C6B275A944D10C490BCEBF031` — **byte-identical across two independent runs** on fresh copies (determinism oracle). After the ACU-RE-0041 renames the export is `DF75BCE71EFED26E1344891530A190C97B9F494BF9351DA96EF12DFA74531883`; it differs from the pre-rename file in exactly 12 rows, all in the `name` field. Current post-batch-7 export: `5DD05F7F7572E05A6341BFD21F19BAE048F9812AAFF295F397481D8E6DDCE817` |
 | Call edges (`calls.jsonl`, unique `from→to`) | 569,221 (719 self-edges) |
 | Defined function bytes | 43,644,957 of `.text` 48,658,351 (89.7 %) |
 | Median function size | 96 B |
@@ -94,9 +94,9 @@ it bounds how many real function starts the IDB *misses*.
 
 | Class | Count |
 |---|---|
-| `sub_*` (anonymous) | 148,807 |
-| `nullsub_*` | 6,349 |
-| **Semantic names** (ACU-RE-0041..0052) | **96** |
+| unnamed (`sub_*` / `nullsub_*` / other, no registry name) | **148,797** |
+| . of the above, with an IDA `nullsub_*` name | 6,349 |
+| **Semantic names** (ACU-RE-0041..0053) | **110** |
 | **Structural slot labels** (`acu_fpt_<table>::virtual_0x<off>`, ACU-RE-0048) | **60208** |
 | Other names (`__alloca_probe` x2, six chained `j_*_nullsub_*` thunks) | 8 |
 
@@ -106,6 +106,15 @@ adds no structural or thunk label, so named grew 66,556 → **66,570** while the
 did not move. `named = 96 + 60,208 + 6,266 = 66,570`; note that subtracting the *bucket* `thunk`
 (6,280 rows, 14 of them unnamed) instead of the *label* count (6,266) yields 82, which is the
 stale batch-5 figure, not a disagreement about the DB.
+
+Batch 7 ([ACU-RE-0053](findings/ACU-RE-0053-naming-batch7-module-bootstrap-and-exit-pop-correction.md))
+writes **18 registry rows**: 14 first-time names and 4 **renames** of ACU-RE-0050 exit-pop rows,
+the old names kept as aliases. Only the 14 are new name-carrying rows, so `named` grows 66,570 →
+**66,584** and `semantic` 96 → **110**; the renames change no count. Split: 7 `observed`,
+4 `corroborated`, 3 `hypothesis`. `named = 110 + 60,208 + 6,266 = 66,584` closes exactly.
+The four renames are the batch's correction: a caller census showed the "context" pop helpers are
+**six** byte-identical stack pops bound to `rcx`-relative object fields, not four context-specific
+ones, hence `acu_anim_exit_stack_pop_f038/f050/f058/f060/f068/f070` rather than a context surname.
 
 `survey_binary`'s "named = 6,357" is `nullsub_* + 8`; it is not evidence of recovered symbols. The
 24 names are the `scimitar::GraphicLibFacade` cluster (7), `acu_gfx_facade_impl_deleting_destructor`,
@@ -124,18 +133,18 @@ functions have never been named.
 
 | Bucket | Count | % | Rule(s) that fired |
 |---|---|---|---|
-| `unknown` | **105030** | 48.8 % | `rule.unknown` + `rule.unknown.single_ret_or_nop` |
+| `unknown` | **105034** | 48.8 % | `rule.unknown` + `rule.unknown.single_ret_or_nop` |
 | `fptr_table_member` | **60,208** | 28.0 % | `rule.fptr_table_slot` — slot target of one of 21,465 tables (ACU-RE-0047) |
 | `unreferenced_anonymous` | **33102** | 15.4 % | `rule.unreferenced_anonymous` — no caller, no data ref, no table, no string (ACU-RE-0047) |
 | `game` | 7,793 | 3.6 % | `rule.game_string_anchor` (candidate only: ≥1 non-library string of ≥8 chars) |
-| `thunk` | 6,279 | 2.9 % | `rule.thunk.flag` / `rule.thunk.jmp` |
+| `thunk` | 6,280 | 2.9 % | `rule.thunk.flag` / `rule.thunk.jmp` |
 | `not_a_function` | 2,823 | 1.3 % | `rule.not_a_function.invalid_x64_opcode` |
-| `library:other` | 76 | 0.0 % | strings, or a recovered third-party name (`rule.library.other_name`, ACU-RE-0043) |
+| `library:other` | 78 | 0.0 % | strings, or a recovered third-party name (`rule.library.other_name`, ACU-RE-0043) |
 | `library:havok` | 60 | 0.0 % | `rule.library.havok_string` |
 | `import_stub` | 3 | 0.0 % | `rule.import_stub` (structural `FF 25`) |
-| **TOTAL** | **215377** | | |
+| **TOTAL** | **215381** | | |
 
-`tools/symbols/classify.py` prints its **rule assignments**, not the stored buckets; downstream dispositions (`dispose.py`, `label_slots.py`) change the stored values, and classify now also prints the DB histogram after `--apply`. The authoritative bucket counts are the ones above.
+`tools/symbols/classify.py` prints its **rule assignments**, not the stored buckets; downstream dispositions (`dispose.py`, `label_slots.py`) change the stored values, and classify now also prints the DB histogram after `--apply`. The authoritative bucket counts are the ones above (refreshed at ACU-RE-0053: `thunk` 6,279 -> 6,280 and `library:other` 76 -> 78 were stale against the stored histogram; the total, `unknown`, `game`, `fptr_table_member`, `unreferenced_anonymous`, `not_a_function`, `library:havok` and `import_stub` rows were already correct).
 
 `compiler`, `crt` and `stl` are **empty**, not absent: their rules are name-based, and the IDB
 has 8 real names. They cannot fire until naming begins. `__alloca_probe` is the one CRT function
@@ -149,7 +158,7 @@ instruction. MSVC never emits these; the bytes are padding/jump-table/UTF-16 dat
 code. This is the `not_a_function(reclassified)` term of §0's equation. Evidence per row: the
 census `first` bytes, `mnem0`, `n_insns`.
 
-### 3.2 Anatomy of the 105,030 `unknown` (the actual work)
+### 3.2 Anatomy of the 105,034 `unknown` (the actual work)
 
 | Property | Count |
 |---|---|
@@ -204,7 +213,7 @@ is the binary's own classification, not a heuristic.
 | **not chained, no IDB function at that start** | **2,048** — of which **1,982 are outside any IDB function** and 66 sit inside one; 1,841 of the 1,982 begin with a plausible prologue byte |
 | invalid (begin ≥ end, outside `.text`, unwind outside `.rdata`) | 0 |
 
-**IDB side — snapshot taken at ACU-RE-0048, summing to 215,317 rows; the current total is 215,377**
+**IDB side — snapshot taken at ACU-RE-0048, summing to 215,317 rows; the current total is 215,381**
 
 | Class | Count |
 |---|---|
@@ -220,7 +229,7 @@ chained fragments belong to functions whose parent is equally absent. One of the
 since been defined and verified, which is why the counts above are one lower than ACU-RE-0040's.
 The remaining batch is `local/symbols/define-batch.jsonl` (2,563 rows).
 
-So: **the true function count is at least 215,377 + 1,982**; the IDB's list is not a superset of
+So: **the true function count is at least 215,381 + 1,982**; the IDB's list is not a superset of
 the binary's. Any future "N functions" claim must state which side of this table it comes from.
 
 ---
@@ -305,14 +314,14 @@ there would poison W1). The registry's own entry count remains the open item.
 
 ```
 py -3 tools/symbols/coverage.py --check
-PASS functions: 215377 total, 105030 unclassified (bucket IS NULL: 0, 'unknown': 105030), 0 unnamed-without-reason
+PASS functions: 215381 total, 105034 unclassified (bucket IS NULL: 0, 'unknown': 105034), 0 unnamed-without-reason
 PASS strings: 90641 total, 0 without xref or flag
 PASS type_ids: 484 total, 0 missing evidence
-PASS ingest: functions.jsonl rows=215377 == registry rows=215377
+PASS ingest: functions.jsonl rows=215381 == registry rows=215381
 
 py -3 tools/symbols/coverage.py --report
-functions=215377 strings=90641 type_ids=484 globals=91977 findings=0
-unknown bucket               = 105030   (must be 0)  MISSING
+functions=215381 strings=90641 type_ids=484 globals=91977 findings=0
+unknown bucket               = 105034   (must be 0)  MISSING
 unnamed-without-reason       = 0        ok
 confidence NULL              = 0        ok
 evidence missing             = 0        ok

@@ -93,6 +93,20 @@ ACU-RE-0050 suffixes on `acu_anim_exit_state_pop_parkour` / `_swim` / `_ride` / 
 therefore be read as **the context each entry point is associated with**, not as proof that each
 context owns a private pop body.
 
+> **Correction (ACU-RE-0053).** I1 is **confirmed, and stronger than stated**: the pop path is
+> shared. `0x163a9b0` has **195 pop sites from 11 distinct callers** (lockpick, ledge, haystack,
+> wall/slope, ride/melee, locomotion plus five unnamed functions), and a signature search finds
+> **six** byte-identical 95-byte instances (`0x131b2d0`, `0x163a9b0`, `0x163aa10`, `0x163aa70`,
+> `0x16e2e60`, `0x1732490`), differing only in five `disp8` bytes. The "generic **indexed** pop"
+> reading is corrected: the body takes **no** index - it reads only `rcx` and returns `u16`
+> (`0xFFFF` after a pop, `0` when empty) - so the instance is selected at compile time by which
+> body is called, and the `N` in the case bodies belongs to a preceding status/notify call
+> (inference pending a read of `0x168cf20` at `0x168cf60`). The four ACU-RE-0050 suffixes are
+> replaced by field offsets: `acu_anim_exit_stack_pop_f050` (`0x163a9b0`), `_f060` (`0x163aa10`),
+> `_f058` (`0x163aa70`), `_f070` (`0x1732490`). The two bodies neither finding knew are `0x131b2d0`
+> (`+0x38/+0x42`, ride-action + gameflow, **not an IDB function**) and `0x16e2e60` (`+0x68/+0x72`).
+> See [ACU-RE-0053](ACU-RE-0053-naming-batch7-module-bootstrap-and-exit-pop-correction.md) O3.
+
 #### O3 — Naming collision caught in review
 
 Two ride-family dispatchers exist and were about to receive the same name:
@@ -185,6 +199,8 @@ not an invention.
   (95 B), which is more than one lockpick context needs and is consistent with a shared pop. The
   lockpick dispatcher carrying 42 callers is separate evidence that the *dispatcher* is not
   lockpick-exclusive.
+
+> **Correction (ACU-RE-0053).** U1 is **resolved: shared** - 195 pop sites from 11 distinct callers, one of six byte-identical instances. The original text above is preserved unchanged.
 - **U2.** The haystack dispatcher's pop callee identity (29 cases, 24 callers) was not confirmed
   against `0x163a9b0`.
 - **U3.** Neither AI socket hash-table initialiser (`0x2da6e20`, `0x2da6ff0`) has a caller, so

@@ -274,3 +274,119 @@ functions.jsonl sha256 40c2c2ac47d2a0288e31ccd3147297956f2f4684b14190c5455c164b9
 
 `coverage --check` PASS (215377 / 105030 / bucket NULL 0 / confidence NULL 0); `unknown` moved only
 by drift.
+
+## Naming batch 7 (2026-10-26)
+
+**Targets.** The exit-state dispatch family's remaining contexts; the engine module bootstrap that
+ACU-RE-0052 O6 identified as the sole recorded caller of three online initialisers; the Club UI
+vtable check (ACU-RE-0052 A1); the Havok descriptor end address (ACU-RE-0052 U1); and a caller
+census of the four exit-pop helpers named in ACU-RE-0050 (which turned into the batch's main result).
+
+**Results.** 18 registry rows: **14 first-time names + 4 renames**. Registry
+`GROUP BY confidence` over the 14: **7 `observed`, 4 `corroborated`, 3 `hypothesis`**. (Use
+`function.confidence`; the `symbol.confidence` column is stamped `observed` for all 18 rows and
+disagrees - cleanup item.)
+
+| RVA | name | conf | W | size | callers |
+|---|---|---|---|---|---|
+| `0x2bf970` | `acu_net_build_session_message_data` | observed | W14 | 6281 | 0 |
+| `0x85a4a0` | `acu_ui_build_club_competition_page` | observed | W13 | 3305 | 0 |
+| `0xf1ce00` | `acu_map_parse_world_map_descriptor` | observed | W3 | 3677 | 0 |
+| `0x12baed0` | `acu_animation_task_exit_handler` | observed | W10 | 2220 | 20 |
+| `0x168da20` | `acu_ride_melee_exit_state_dispatch` | hypothesis | W10 | 587 | 15 |
+| `0x168e0b0` | `acu_wall_slope_exit_state_dispatch` | corroborated | W10 | 712 | 17 |
+| `0x1723de0` | `acu_locomotion_exit_state_dispatch` | corroborated | W10 | 575 | 24 |
+| `0x18c8cf0` | `acu_airborne_exit_state_dispatch` | corroborated | W10 | 539 | 26 |
+| `0x1e78f70` | `acu_gameflow_exit_state_dispatch` | corroborated | W12 | 378 | 33 |
+| `0x21a4a90` | `acu_graphic_register_world_update_tasks` | observed | W3 | 1488 | 1 |
+| `0x233b1d0` | `acu_net_dispatch_clans_protocol_request` | observed | W14 | 2100 | 0 |
+| `0x24c36f0` | `acu_engine_register_modules` | observed | W14 | 1799 | 1 |
+| `0x2845890` | `acu_http_request_send` | hypothesis | W14 | 1769 | 3 |
+| `0x286e580` | `acu_http_uri_components_build` | hypothesis | W14 | 3489 | 35 |
+
+**The correction (this is the result that matters).** ACU-RE-0050 named four 95-byte helpers
+`acu_anim_exit_state_pop_{ledge,parkour,swim,ride}` by guessing which context called them. A caller
+census plus a byte diff falsifies that:
+
+| RVA | old (ACU-RE-0050) | new | callers |
+|---|---|---|---|
+| `0x163a9b0` | `acu_anim_exit_state_pop_ledge` | `acu_anim_exit_stack_pop_f050` | 11 (6 named contexts + 5 unnamed) |
+| `0x163aa10` | `acu_anim_exit_state_pop_parkour` | `acu_anim_exit_stack_pop_f060` | 1 (parkour only - unproven, not falsified) |
+| `0x163aa70` | `acu_anim_exit_state_pop_swim` | `acu_anim_exit_stack_pop_f058` | 2 (swim + airborne) |
+| `0x1732490` | `acu_anim_exit_state_pop_ride` | `acu_anim_exit_stack_pop_f070` | 2 (ride + character-name map) |
+
+Old names kept as aliases. Evidence: the bodies are byte-identical except five `disp8` bytes at
+`+03, +0f, +1e, +40, +5c`; the pairs `+0x50/+0x5A`, `+0x58/+0x62`, `+0x60/+0x6A`, `+0x70/+0x7A` are
+**fields of the object in `rcx`**, not stack slots (ACU-RE-0050 said "stack slots"); and a signature
+search finds **six** instances, not four - `0x131b2d0` (`+0x38/+0x42`, called by ride-action and
+gameflow, **not an IDB function**) and `0x16e2e60` (`+0x68/+0x72`). The six pairs tile one region
+`+0x38..+0x7A` on an 8-byte stride: one object, six exit-state stacks.
+
+This **resolves ACU-RE-0051 U1** (yes, the pop path is shared) and corrects its "one pop helper
+passed an index" reading: the body reads only `rcx`, returns `u16` (`0xFFFF` after a pop, `0` when
+empty), so the helpers are selected at compile time by which body is called. What the `N` in the
+dispatchers' case bodies belongs to is an inference (a preceding status/notify call) pending a read
+of `0x168cf20` at `0x168cf60`.
+
+**Other results.** Exit-state dispatch family complete enough to state (12 dispatchers, one generated
+template; 312 pop sites measured). `acu_engine_register_modules` `0x24c36f0`: 35 callees / 106 sites,
+22 create + 22 resolve + 30 step-walker calls, **0 strings**, **1 caller = an 84-byte function
+`0x24c4740` that is itself `acu_fpt_03604f60::virtual_0x68`** - per-context and re-entrant, not a
+global initialiser. Club UI vtable: **no slot of `0x2ee6390` is `0x8bbde0`** (54 slots read) -
+hypothesis falsified; the run is three 18-slot blocks each ending in a null. Havok: first gap 0x30,
+then uniform 0x28, last store `0x526bfc0` - U1 closed, ACU-RE-0052's `+27*40` arithmetic corrected.
+
+**Rejected / undecided.**
+
+- A zero qword in a vtable is **not** a terminator - it is an interface-entry gap. Bounding a table
+  by the first null would truncate `0x2ee6390` at 17 slots. Both readings are needed.
+- The `0x8bbde0` ownership question is falsified **against that one table only**; it may belong to
+  another of the 21,465 pointer tables.
+- "writes a byte into code at `0x116bf1da`" **does not verify**: the address is beyond the image
+  size `0x7825000`, no RIP-relative reference in the function resolves there, and the value occurs
+  zero times in the image. Recorded as an open unknown, not as a property of the function.
+- The tag `0x45226008` is **not** a 32-bit immediate in `0x24c36f0` (0 occurrences in 1,799 bytes);
+  the "22 creates pass the tag" reading is a decompile reading, not a byte fact.
+- 22 create + 7 helper-only = 29 steps, but the byte census finds **32** distinct single-call
+  callees. Unreconciled; needs the 30 `0xd50f50` step ids.
+- `0x168da20` stays `hypothesis` (mixed horse + melee literals); the HTTP pair stays `hypothesis`
+  (truncated decompiles).
+
+**Machinery lessons.**
+
+- `apply_names.py` rewrites `rename-batch.txt` even on `--dry-run` (batch 5 M1, still unfixed).
+- Inline `py -3 -c "..."` with nested quotes is mangled by PowerShell - always write a temp script.
+- `Get-Content` without `-Encoding UTF8` corrupts this repo's non-ASCII characters silently.
+- `string.host_rva` under-attributes: `0x233b1d0` has `n_strings = 23` but only 3 strings are
+  attributed to it. Never equate `n_strings` with `string` rows.
+- `n_callers` is distinct calling functions, not call sites (`0x163a9b0`: 11 vs 195).
+- Byte-level checks need no IDA: `ACU_dump.raw` has `RVA == file offset`, so `E8/E9` scans and
+  signature searches are a few lines of Python. Every census in this batch was re-derived that way.
+
+**Open items.**
+
+- Define and name `0x131b2d0` / `0x16e2e60` (`..._stack_pop_f038` / `_f068`).
+- Zero-caller audit needs a fourth check: separate a 4-byte code immediate from a 4-byte entry in a
+  data table (bare RVAs found at `0x54f3f64`, `0x380c848`, `0x538f46c`, `0x713b694`). Do not edit
+  `dispose.py` until the audit is re-cut in one pass.
+- Who owns `0x3604f60` (the vtable slot that invokes the module bootstrap).
+- The 30 `0xd50f50` step ids, to bind the 22 module sizes to names.
+- Policy: 18 name-carrying rows are still `bucket='unknown'` (5 from this batch). Should a read +
+  named row leave `unknown`?
+- Re-read the `0x116bf1da` note.
+
+**State after batch 7.**
+
+```
+functions 215,381   named 66,584 (30.9 %)   unnamed 148,797
+  semantic 110 + structural 60,208 + thunk 6,266
+  unknown 105,034   fptr_table_member 60,208   unreferenced_anonymous 33,102
+  game 7,793   thunk 6,280   not_a_function 2,823
+  library:other 78   library:havok 60   import_stub 3
+IDB census copy sha256 99d3fd197bcef5c898bfc4189be15753b2cd38f0f8b81c793503a424937947e5
+functions.jsonl sha256 5dd05f7f7572e05a6341bfd21f19bae048f9812aaff295f397481d8e6ddce817
+```
+
+`coverage --check` PASS (215381 / 105034 / bucket NULL 0 / confidence NULL 0); `unknown` moved only
+by drift (+4). The batch added 14 names and turned 4 wrong names into right ones; it named no new
+module object, so no bucket left `unknown`.

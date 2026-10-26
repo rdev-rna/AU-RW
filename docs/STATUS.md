@@ -92,6 +92,25 @@ total, 7 corroborated / 7 observed, 0 hypothesis this batch); `unknown` 105,030 
 215,358 → 215,377 functions, not disposal. Counts valid for IDB sha256 `c52df8d8...b7465` and
 functions.jsonl sha256 `40c2c2ac...5e8a3`.
 
+Naming batch 7 (2026-10-26): [ACU-RE-0053](findings/ACU-RE-0053-naming-batch7-module-bootstrap-and-exit-pop-correction.md) adds 14 names and
+**renames 4**, and the correction leads. ACU-RE-0050's `acu_anim_exit_state_pop_{ledge,parkour,swim,ride}`
+were inferred from their callers and are wrong: a caller census plus a byte diff shows the bodies are
+byte-identical except five displacement bytes, the "context" fields are `rcx`-relative object members,
+and there are **six** instances, not four (`0x163a9b0` alone is reached by lockpick, ledge, haystack,
+wall/slope, ride/melee and locomotion). Renamed `acu_anim_exit_stack_pop_f038/f050/f058/f060/f068/f070`,
+which also resolves ACU-RE-0051 U1 - the pop path **is** shared - and corrects its "index argument"
+reading (the body reads only `rcx`). The exit-state dispatch family is complete enough to state (12
+dispatchers, one generated template); the engine module bootstrap `0x24c36f0` (29 steps, 22
+create-or-find, 35 callees) is named but is **per-context**, reached through vtable `0x3604f60+0x68` -
+not a process-wide initialiser, and the reported byte-write into code does not verify. The Club UI
+vtable hypothesis is falsified (no slot of `0x2ee6390` is `0x8bbde0`; the run is three 18-slot blocks,
+each ending in a null, which refines rather than overturns the packed-vtable trap). Havok stride
+settled: first gap 0x30 then 0x28, end `0x526bfc0` (batch 6's `0x526bfb8` was wrong). The zero-caller
+rule needs a fourth check: a bare 4-byte RVA in a data table is a plausible reference. **110 functions
+carry semantic names** (66,584 named; 7 observed / 4 corroborated / 3 hypothesis this batch); `unknown`
+105,034 is drift from 215,377 -> 215,381 functions. Counts valid for the census-copy IDB sha256
+`99d3fd19...937947e5` and functions.jsonl sha256 `5dd05f7f...ce817`.
+
 Latest (2026-10-22, corpus binding): **the mapped corpus is bound to this installed
 build by headers and resources; code identity is unavailable and unverified**
 ([ACU-RE-0031](findings/ACU-RE-0031-corpus-binary-identity.md), ACU-003 done, #33).

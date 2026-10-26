@@ -33,6 +33,19 @@ That is a **pop** on a per-context exit-state stack. Named
 `acu_anim_exit_state_pop_{parkour,ride,swim,ledge}` (`0x163aa10`, `0x1732490`, `0x163aa70`,
 `0x163a9b0`).
 
+> **Correction (ACU-RE-0053).** These four are byte-identical stack-pop primitives, and there
+> are **six** of them, not four. The context surnames were inferred from the callers and are wrong
+> for three of the four (`_f050`, `_f058`, `_f070`); unproven - not falsified - for `_f060`, whose
+> single caller is parkour:
+> `0x163a9b0` alone is reached by six named contexts (lockpick, ledge, haystack, wall/slope,
+> ride/melee, locomotion) plus five unnamed functions. Renamed `acu_anim_exit_stack_pop_f050`
+> (`0x163a9b0`), `_f060` (`0x163aa10`), `_f058` (`0x163aa70`), `_f070` (`0x1732490`), old names kept
+> as `symbol` aliases; a sixth and seventh instance are `0x131b2d0` and `0x16e2e60`, candidates for
+> `_f038`/`_f068` in a later batch (ACU-RE-0053 A1); neither carries a registry name today. "Stack
+> slots `+0x50/+0x58/+0x60/+0x70`" should read **`rcx`-relative fields of one
+> object**: `+0x38/+0x42`, `+0x50/+0x5A`, `+0x58/+0x62`, `+0x60/+0x6A`, `+0x68/+0x72`, `+0x70/+0x7A`.
+> See [ACU-RE-0053](ACU-RE-0053-naming-batch7-module-bootstrap-and-exit-pop-correction.md) O3.
+
 **O2 — Correction to ACU-RE-0049.** Those four are called *inside* each dispatcher's per-case body
 (and the case then clears `[ctx + 0x10*id]`), not as tail calls from the switch. They are also not
 domain-exclusive: the swim slot is used by the air/gliding dispatcher `sub_18C8CF0`, and the ride
