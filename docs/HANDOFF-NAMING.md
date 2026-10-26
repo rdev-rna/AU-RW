@@ -11,7 +11,7 @@ Read this whole document before naming anything. Read
 
 ## 0. The goal, stated as a counting claim
 
-Naming is finished when **every one of the 215,381 functions** in `ACU.exe` (SHA-256
+Naming is finished when **every one of the 215,382 functions** in `ACU.exe` (SHA-256
 `748ABDC6456397FE7D8080F975F2A5ED3123BCE548E7BF1C68B23F47E8B27E40`) is in exactly one of three
 states, with admissible evidence for each:
 
@@ -30,19 +30,19 @@ game without `hypothesis` confidence. A wrong name poisons every later decompile
 
 ---
 
-## 1. Naming state (updated after ACU-RE-0053, 2026-10-26)
+## 1. Naming state (updated after ACU-RE-0054, 2026-10-26)
 
 | class | count | evidence |
 |---|---|---|
-| **named, semantic** | **110** | read + judged, one finding each (ACU-RE-0041…0053) |
+| **named, semantic** | **126** | read + judged, one finding each (ACU-RE-0041…0054) |
 | named, structural slot label | 60,208 | `acu_fpt_<table>::virtual_0x<off>` — table membership, `hypothesis` |
 | named, thunk label | 6,266 | `acu_thunk_to_<target>` — census `jump_target`, `observed` |
-| **named total** | **66,584 (30.9 %)** | |
-| unnamed, `unknown` | **105,034** | no literal, no table slot, no distinctive callee |
+| **named total** | **66,600 (30.9 %)** | |
+| unnamed, `unknown` | **105,035** | no literal, no table slot, no distinctive callee |
 | unnamed, `unreferenced_anonymous` | 33,102 | no caller, no data ref, no table slot, no string |
-| unnamed, `game` (string-anchored) | **7,793** | ≥1 non-library literal — **the tractable group** |
+| unnamed, `game` (string-anchored) | **7,793** (7,692 unnamed) | ≥1 non-library literal — **the tractable group** |
 | `not_a_function` | 2,823 | single `retf`/`iret`/`hlt` — misdecoded data |
-| `thunk` (named) / `library:*` / `import_stub` | 6,280 / 138 / 3 | bucketed |
+| `thunk` (named) / `library:*` / `import_stub` | 6,280 (6,266 named, 14 unnamed) / 138 / 3 | bucketed |
 
 Also available and already extracted: 90,641 strings (21,197 xref'd), 484 type ids, 91,977 globals,
 21,465 function-pointer tables (248,502 slots), 901 DXBC shaders with reflection data.
@@ -57,7 +57,7 @@ Session log: [`status/138-census-and-naming-session.md`](status/138-census-and-n
 | class | count | method | observed rate | estimate |
 |---|---|---|---|---|
 | `game` (string-anchored) | **7,793** | decompile, read literals, judge | ~1 name per 1–2 functions read | **30–50 h** |
-| `unknown` | **105,034** | decompile + read each; no shortcut exists | ~15 names per 15-function batch | **500+ h** |
+| `unknown` | **105,035** | decompile + read each; no shortcut exists | ~15 names per 15-function batch | **500+ h** |
 | `unreferenced_anonymous` | 33,102 | nothing to derive from; **disposition is the correct end state** | — | audit only |
 | `not_a_function` | 2,823 | must not be named | — | done |
 | library / import | 141 | signature match or live probe | — | low priority |
@@ -89,6 +89,9 @@ tools/symbols/
   names_exports.py     PE export table -> names (already applied)
   extract_function_table.py / extract_literals.py / dxbc_*.py / shader_inventory.py  (data, not naming)
 ```
+
+**Proposals must carry W-ids** (`--apply` writes the proposals' `subsystem` into the registry; a
+DB-side fix is undone by the next run).
 
 ### 3.2 The database
 
@@ -338,9 +341,10 @@ the session that wrote it.
 
 ```
 target        ACU.exe 748ABDC6…E8B27E40   IDB local/dump/ACU_dump_raw.i64 (image base 0)
-functions     215,381
-named         66,584   = 110 semantic + 60,208 structural + 6,266 thunk
-unnamed       148,797  (= 215,381 - 66,584)
+functions     215,382
+named         66,600   = 126 semantic + 60,208 structural + 6,266 thunk
+unnamed       148,782  (= 215,382 - 66,600)
+              of which 105,035 unknown, 7,692 in game (string-anchored)
 loop          pick 8-10 -> read -> proposals-<X>.jsonl -> review -> apply_names.py (dry-run, apply)
               -> rename -> force_recompile -> idb_save -> census -> ingest -> classify -> dispose
               -> label_slots -> label_thunks -> coverage --check -> commit

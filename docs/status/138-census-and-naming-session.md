@@ -390,3 +390,116 @@ functions.jsonl sha256 5dd05f7f7572e05a6341bfd21f19bae048f9812aaff295f397481d8e6
 `coverage --check` PASS (215381 / 105034 / bucket NULL 0 / confidence NULL 0); `unknown` moved only
 by drift (+4). The batch added 14 names and turned 4 wrong names into right ones; it named no new
 module object, so no bucket left `unknown`.
+
+## Naming batch 8 (2026-10-26)
+
+**Targets.** The Windows networking cluster at `0x25b0000-0x25bffff`; the two exit-state dispatcher
+contexts left open by batch 7 (`0x168cd00`, `0x1724070`); a scattered run through the `game` bucket
+(AI world frame, Club UI create screen, config parser, NPC-state packer, mission OOM state); and one
+measurement of how much of the string-anchored backlog is third-party code rather than game code.
+
+**Results.** 16 rows named, every one previously a `sub_*`, every one `bucket='game'`: **12
+`observed`, 2 `corroborated`, 2 `hypothesis`** (counted from the column below). No row was a rename
+and no name was withdrawn.
+
+| RVA | name | conf | W |
+|---|---|---|---|
+| `0x25ba890` | `acu_upnp_log_igd_data` | observed | W14 |
+| `0x25be650` | `acu_zlib_inflate_stream` | observed | W2 |
+| `0x25baa20` | `acu_http_read_response` | observed | W14 |
+| `0x25b9b90` | `acu_upnp_get_port_mapping_entry` | observed | W14 |
+| `0x25b9730` | `acu_upnp_add_port_mapping` | observed | W14 |
+| `0x168cd00` | `acu_anim_exit_state_pop_dispatch` | observed | W10 |
+| `0x1724070` | `acu_climb_exit_state_dispatch` | corroborated | W10 |
+| `0x2062630` | `acu_ai_update_world_frame` | observed | W12 |
+| `0x8bb040` | `acu_ui_construct_club_create_screen` | observed | W13 |
+| `0x6e6390` | `acu_net_apply_fight_message_fields` | corroborated | W14 |
+| `0x2131200` | `acu_config_parse_file` | observed | W13 |
+| `0x2845f80` | `acu_http_dump_response` | observed | W14 |
+| `0xaa84a0` | `acu_net_pack_npc_state_messages` | observed | W14 |
+| `0xf2acd0` | `acu_entity_get_state_label` | hypothesis | W11 |
+| `0xf53060` | `acu_mission_build_oom_state_name` | hypothesis | W12 |
+| `0x3969e0` | `acu_net_bind_gcl_military_trap_message_slots` | observed | W14 |
+
+**The lead (this is the result that matters).** `0x25b0000-0x25bffff` reads as a bundled **MiniUPnP**
+stack - the literal `miniwget.c`, the SOAP actions `AddPortMapping` /
+`GetGenericPortMappingEntry`, and the default description string `"libminiupnpc"` - sitting next to
+a **zlib** inflate engine, not game code. No upstream symbol names were imported (no FLIRT, no
+signature match), so these are behaviour names at `observed`, not recovered names: the literals
+prove what the code does, not what the vendor called it.
+
+Sizing that lead: of the 7,692 unnamed `game` rows, **755** lie in `0x2c00000-0x2c9ffff`
+(OpenSSL/libcurl - one contiguous block, lowest `0x2c00260`, highest `0x2c9ddf0`, no gap larger than
+`0x10000`) and **22** in `0x25b0000-0x25bffff`. That is **777 = 10.1 %** of the string-anchored
+backlog that is third-party code in all likelihood and should be named as (or re-bucketed to) a
+library, not read as game logic.
+
+**Other results.**
+
+- `0x16e2e60` (the sixth exit-stack pop instance) **does** have a function row - 95 B, unnamed.
+  Prologue `0f b7 41 72 4c 8b c9 85 c0 74 52 44 0f b7 51 72 ...`, with `4c 8b 41 68` at `+0x1b`.
+  Against `0x163a9b0` the bodies differ in exactly five bytes at `+03/+0f/+1e/+40/+5c`
+  (`0x5a -> 0x72`, `0x50 -> 0x68`), and its five `E8` call sites are all inside `0x1724070`.
+  Naming it `acu_anim_exit_stack_pop_f068` is queued for the next batch; `0x131b2d0` still has no
+  row at all.
+- `0x6e6390`: 14 `4c 8d 05` references image-wide, 7 of them inside `0x684000-0x6847ff` on a `0x120`
+  stride - a consistent message-table fan-out, but only ~2 % of the body's statements were read,
+  hence `corroborated` and not `observed`.
+- The exit-state family now has both dispatcher contexts named, so batch 7's "12 dispatchers, one
+  generated template" reading has no unnamed member left that is reachable by string.
+
+**Rejected / undecided.**
+
+- `acu_entity_get_state_label` `0xf2acd0` stays `hypothesis`: only `"GodMode"` and `"None"` appear in
+  the 40-line body; the other 18 literals attributed to the row (`string.host_rva` attribution) are
+  absent from it. The name describes the likely role, not the proven set.
+- `acu_mission_build_oom_state_name` `0xf53060` stays `hypothesis`: 0 xrefs anywhere in the image.
+- `acu_net_apply_fight_message_fields` `0x6e6390` stays `corroborated` at ~2 % body coverage; the
+  fan-out supports the field-application reading but the field list was not read.
+- No re-bucketing decision was taken for the 755 OpenSSL/libcurl rows; measurement only.
+
+**Machinery lessons.**
+
+- **`apply_names.py` writes the proposals file's `subsystem` field into the registry.** A DB-side
+  normalisation is therefore undone by the next pipeline run. Twelve batch-8 rows carried path-style
+  subsystems (`online/upnp`, `animation/exit-states`, ...) instead of house W-ids; they were
+  normalised to W-ids **and the proposals file was rewritten**, so the normalisation survives the
+  next `--apply`. Convention adopted: **proposals carry W-ids from the start.**
+- W-ids, for reference: W1 serialisation, W2 archive/forge, W3 world/streaming, W4 cell contents,
+  W5 LOD/culling, W6 mesh decode, W7 materials/textures/shaders, W8 collision/physics, W9
+  fakes/impostors, W10 animation, W11 player/input/camera/movement, W12 AI/navigation/crowd/
+  missions/combat, W13 audio/UI/video/save, W14 online/services/DRM.
+- Four judgement calls this batch: zlib -> W2 (it is a container decoder used by the forge path, not
+  a network service); config parse -> W13 (it lives with save/settings, not serialisation);
+  `0x1724070` -> W10 (an exit-state dispatcher that happens to be climbed through, not a movement
+  routine); HTTP reader -> W14.
+- The census grew by 1 on its own (`215,381 -> 215,382`), consistent with IDA auto-analysis drift on
+  open; no name moved with it.
+
+**Open items.**
+
+- Name `0x16e2e60` as `acu_anim_exit_stack_pop_f068` (row exists, 95 B, byte evidence above).
+- Define `0x131b2d0` (`..._stack_pop_f038`): still no function row, and the define batch is blocked
+  while the MCP session holds the IDB (trap 2).
+- Decide whether to re-bucket the 755 contiguous OpenSSL/libcurl rows as `library:other`. That single
+  decision removes 10 % of the `game` backlog from the "read the game" queue.
+- The `dispose.py` four-check audit from ACU-RE-0053 (code immediate vs data-table entry) is still
+  open; do not edit `dispose.py` until it is re-cut in one pass.
+- 10 named rows have `subsystem IS NULL`; normalise them with the same W-id pass.
+
+**State after batch 8.**
+
+```
+functions 215,382   named 66,600 (30.9 %)   unnamed 148,782
+  semantic 126 + structural 60,208 + thunk 6,266
+  unknown 105,035   fptr_table_member 60,208   unreferenced_anonymous 33,102
+  game 7,793 of which 7,692 unnamed   thunk 6,280 (6,266 named, 14 unnamed)   not_a_function 2,823
+  library:other 78   library:havok 60   import_stub 3
+IDB census copy sha256 5736b0d708393414977106fb4abdf8265c3288277a391b1c322dfc57fdf26b38
+IDB census copy md5    ad8f33cbc35390aff07ab547c1f2e51e   (1,028,474,155 B)
+functions.jsonl sha256 aa0b9dcfcc6c5df65a4a9356a78cee9ce2d99cb4a6e309972d6b64ccefdddaea
+```
+
+`coverage --check` PASS (215382 / 105035 / bucket NULL 0 / confidence NULL 0); `unknown` moved only
+by drift (+1). The batch added 16 names, all out of the `game` bucket: its unnamed set fell
+`7,708 -> 7,692`.

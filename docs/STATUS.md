@@ -111,6 +111,29 @@ carry semantic names** (66,584 named; 7 observed / 4 corroborated / 3 hypothesis
 105,034 is drift from 215,377 -> 215,381 functions. Counts valid for the census-copy IDB sha256
 `99d3fd19...937947e5` and functions.jsonl sha256 `5dd05f7f...ce817`.
 
+Naming batch 8 (2026-10-26): [ACU-RE-0054](findings/ACU-RE-0054-naming-batch8-third-party-clusters-and-exit-state-completion.md) adds 16 names, and its lead
+changes how the remaining backlog should be read. The tight `0x25b0000-0x25bffff` family is very
+likely the bundled **MiniUPnP** stack - `miniwget.c` header/body reader (`0x25baa20`), the
+`upnpcommands.c` `AddPortMapping` / `GetGenericPortMappingEntry` clients (`0x25b9730`, `0x25b9b90`)
+and an IGD dump (`0x25ba890`) - plus a **zlib** inflate engine (`0x25be650`) behind a 372 B buffer
+driver, rather than ACU code (identification from path literals and SOAP action names; no upstream
+symbol match). No upstream symbol was imported: these are behaviour names at `observed`. Measured:
+of 7,692 unnamed `bucket='game'` rows, 755 sit in the contiguous `0x2c00000-0x2c9ffff`
+OpenSSL/libcurl block and 22 in the MiniUPnP range, so **777 = 10.1 %** of the string-anchored
+backlog sits in code that is very likely a statically linked dependency the
+`rule.game_string_anchor` candidate rule cannot distinguish from ACU code; nothing was re-bucketed.
+The exit-state family is closed by the generic pop dispatcher `0x168cd00` (14 cases, every case calls
+`acu_anim_exit_stack_pop_f050`, 23 callers) and `acu_climb_exit_state_dispatch` `0x1724070`. The
+zero-caller find is `0x6e6390` (16.5 KB, 0 callers, reached by 14 `lea r8` references, seven at a 0x120
+stride in `0x6837d0-0x6847c0`): a per-message field applier, named `corroborated` on ~2 % of its body.
+`0x16e2e60` is verified as the `+0x68/+0x72` pop body with one caller (`0x1724070`) and has a row
+awaiting the name `acu_anim_exit_stack_pop_f068`. Machinery: `apply_names.py` writes the proposals'
+`subsystem` verbatim, so path-style values returned after a DB normalisation until the proposals
+themselves were fixed - **proposals must carry W-ids**. **126 functions carry semantic names** (66,600
+named; 12 observed / 2 corroborated / 2 hypothesis this batch); `unknown` 105,035 is drift from
+215,381 -> 215,382 functions. Counts valid for the census-copy IDB sha256 `5736b0d7...f26b38` and
+functions.jsonl sha256 `aa0b9dcf...dddaea`.
+
 Latest (2026-10-22, corpus binding): **the mapped corpus is bound to this installed
 build by headers and resources; code identity is unavailable and unverified**
 ([ACU-RE-0031](findings/ACU-RE-0031-corpus-binary-identity.md), ACU-003 done, #33).
