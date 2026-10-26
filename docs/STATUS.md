@@ -1,5 +1,8 @@
 # Project status
 
+Programme hand-off: [HANDOFF-NAMING.md](HANDOFF-NAMING.md) (per-function naming programme) and session log
+[status/138-census-and-naming-session.md](status/138-census-and-naming-session.md).
+
 Census (2026-10-25, whole-binary baseline): **215,312 IDB functions, 90,641 strings,
 198,277 still unclassified (92.1 %), 2,823 reclassified as misdecoded data**
 ([ACU-RE-0040](findings/ACU-RE-0040-whole-binary-census-p0.md), ledger
