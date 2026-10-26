@@ -19,18 +19,18 @@ Two exports from one saved DB are byte-identical, so a difference always means t
 
 | Item | Value |
 |---|---|
-| Snapshot | 2026-10-26, ACU-RE-0048 structural slot labels applied |
+| Snapshot | 2026-10-26, ACU-RE-0049 naming batch 3 applied |
 | IDB sha256 | `70cc5f46c131ec80037124e7ec439bd17a9108c1cd6ffa5c45084ad38f9c3dce` |
 | `functions.jsonl` sha256 | `538460677a3419258218d6324e9bef65e5156da1b831e426190182d0da2ebcd0` |
-| functions | **215,317** |
-| …unknown | **104,973** (48.8 %) |
-| …named | **60,236** — 32 semantic + 60,204 structural slot labels (ACU-RE-0048) |
+| functions | **215,343** |
+| …unknown | **104,998** (48.8 %) |
+| …named | **60,259** — 52 semantic + 60,207 structural slot labels (ACU-RE-0048/0049) |
 | strings | 90,641 (21,197 with an xref) |
 | type ids | 484 |
 | globals | 91,977 |
 | `.pdata` entries | 263,663 (1,982 starts still missing from the IDB) |
 
-Drift history: 215,244 (hand-off) → 215,246 → 215,247 → 215,252 → 215,312 → **215,317**. The jumps are
+Drift history: 215,244 (hand-off) → 215,246 → 215,247 → 215,252 → 215,312 → 215,317 → **215,343**. The jumps are
 re-analysis, one of them triggered by the `.pdata` define of `0x4880`.
 
 ---
@@ -60,8 +60,8 @@ Consequences that shape every number below:
 
 | Item | Value |
 |---|---|
-| `get_func_qty()` at open / iterated / at close | **215,317 / 215,317 / 215,317** (snapshot §0) |
-| `functions.jsonl` rows | 215,317 |
+| `get_func_qty()` at open / iterated / at close | **215,343 / 215,343 / 215,343** (snapshot §0) |
+| `functions.jsonl` rows | 215,343 |
 | `functions.jsonl` SHA-256 | `29377E0A97B564FF188ECB7188ECCF91C5E5EA0C6B275A944D10C490BCEBF031` — **byte-identical across two independent runs** on fresh copies (determinism oracle). After the ACU-RE-0041 renames the export is `DF75BCE71EFED26E1344891530A190C97B9F494BF9351DA96EF12DFA74531883`; it differs from the pre-rename file in exactly 12 rows, all in the `name` field |
 | Call edges (`calls.jsonl`, unique `from→to`) | 569,221 (719 self-edges) |
 | Defined function bytes | 43,644,957 of `.text` 48,658,351 (89.7 %) |
@@ -95,7 +95,7 @@ it bounds how many real function starts the IDB *misses*.
 |---|---|
 | `sub_*` (anonymous) | 148,802 |
 | `nullsub_*` | 6,349 |
-| **Semantic names** (ACU-RE-0041/42/43/46) | **32** |
+| **Semantic names** (ACU-RE-0041/42/43/46/0049) | **52** |
 | **Structural slot labels** (`acu_fpt_<table>::virtual_0x<off>`, ACU-RE-0048) | **60,204** |
 | Other names (`__alloca_probe` x2, six chained `j_*_nullsub_*` thunks) | 8 |
 
@@ -116,16 +116,18 @@ functions have never been named.
 
 | Bucket | Count | % | Rule(s) that fired |
 |---|---|---|---|
-| `unknown` | **104,973** | 48.8 % | `rule.unknown` + `rule.unknown.single_ret_or_nop` |
-| `fptr_table_member` | **60,204** | 28.0 % | `rule.fptr_table_slot` — slot target of one of 21,465 tables (ACU-RE-0047) |
-| `unreferenced_anonymous` | **33,105** | 15.4 % | `rule.unreferenced_anonymous` — no caller, no data ref, no table, no string (ACU-RE-0047) |
+| `unknown` | **104,998** | 48.8 % | `rule.unknown` + `rule.unknown.single_ret_or_nop` |
+| `fptr_table_member` | **60,207** | 28.0 % | `rule.fptr_table_slot` — slot target of one of 21,465 tables (ACU-RE-0047) |
+| `unreferenced_anonymous` | **33,102** | 15.4 % | `rule.unreferenced_anonymous` — no caller, no data ref, no table, no string (ACU-RE-0047) |
 | `game` | 7,794 | 3.6 % | `rule.game_string_anchor` (candidate only: ≥1 non-library string of ≥8 chars) |
 | `thunk` | 6,279 | 2.9 % | `rule.thunk.flag` / `rule.thunk.jmp` |
 | `not_a_function` | 2,823 | 1.3 % | `rule.not_a_function.invalid_x64_opcode` |
 | `library:other` | 76 | 0.0 % | strings, or a recovered third-party name (`rule.library.other_name`, ACU-RE-0043) |
 | `library:havok` | 60 | 0.0 % | `rule.library.havok_string` |
 | `import_stub` | 3 | 0.0 % | `rule.import_stub` (structural `FF 25`) |
-| **TOTAL** | **215,317** | | |
+| **TOTAL** | **215,343** | | |
+
+`tools/symbols/classify.py` prints its **rule assignments**, not the stored buckets; downstream dispositions (`dispose.py`, `label_slots.py`) change the stored values, and classify now also prints the DB histogram after `--apply`. The authoritative bucket counts are the ones above.
 
 `compiler`, `crt` and `stl` are **empty**, not absent: their rules are name-based, and the IDB
 has 8 real names. They cannot fire until naming begins. `__alloca_probe` is the one CRT function
@@ -139,7 +141,7 @@ instruction. MSVC never emits these; the bytes are padding/jump-table/UTF-16 dat
 code. This is the `not_a_function(reclassified)` term of §0's equation. Evidence per row: the
 census `first` bytes, `mnem0`, `n_insns`.
 
-### 3.2 Anatomy of the 104,973 `unknown` (the actual work)
+### 3.2 Anatomy of the 104,998 `unknown` (the actual work)
 
 | Property | Count |
 |---|---|
@@ -194,7 +196,7 @@ is the binary's own classification, not a heuristic.
 | **not chained, no IDB function at that start** | **2,048** — of which **1,982 are outside any IDB function** and 66 sit inside one; 1,841 of the 1,982 begin with a plausible prologue byte |
 | invalid (begin ≥ end, outside `.text`, unwind outside `.rdata`) | 0 |
 
-**IDB side — sums exactly to 215,317**
+**IDB side — sums exactly to 215,343**
 
 | Class | Count |
 |---|---|
@@ -210,7 +212,7 @@ chained fragments belong to functions whose parent is equally absent. One of the
 since been defined and verified, which is why the counts above are one lower than ACU-RE-0040's.
 The remaining batch is `local/symbols/define-batch.jsonl` (2,563 rows).
 
-So: **the true function count is at least 215,317 + 1,982**; the IDB's list is not a superset of
+So: **the true function count is at least 215,343 + 1,982**; the IDB's list is not a superset of
 the binary's. Any future "N functions" claim must state which side of this table it comes from.
 
 ---
@@ -295,14 +297,14 @@ there would poison W1). The registry's own entry count remains the open item.
 
 ```
 py -3 tools/symbols/coverage.py --check
-PASS functions: 215317 total, 104973 unclassified (bucket IS NULL: 0, 'unknown': 104973), 0 unnamed-without-reason
+PASS functions: 215343 total, 104998 unclassified (bucket IS NULL: 0, 'unknown': 104998), 0 unnamed-without-reason
 PASS strings: 90641 total, 0 without xref or flag
 PASS type_ids: 484 total, 0 missing evidence
-PASS ingest: functions.jsonl rows=215317 == registry rows=215317
+PASS ingest: functions.jsonl rows=215343 == registry rows=215343
 
 py -3 tools/symbols/coverage.py --report
-functions=215317 strings=90641 type_ids=484 globals=91977 findings=0
-unknown bucket               = 104973   (must be 0)  MISSING
+functions=215343 strings=90641 type_ids=484 globals=91977 findings=0
+unknown bucket               = 104998   (must be 0)  MISSING
 unnamed-without-reason       = 0        ok
 confidence NULL              = 0        ok
 evidence missing             = 0        ok

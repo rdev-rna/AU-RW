@@ -338,6 +338,11 @@ def load_strings_from_jsonl(path):
     return hosts
 
 
+# Buckets produced by tools/symbols/dispose.py and label_slots.py. The cheap
+# classifier owns only its own rules and must not overwrite these on --force.
+DISPOSITION_BUCKETS = ("fptr_table_member", "unreferenced_anonymous")
+
+
 def classify(rows, host_strings, apply_to_db=None, force=False):
     """Classify every row; optionally write bucket/reason to the registry."""
     assignments = []
@@ -368,6 +373,10 @@ def classify(rows, host_strings, apply_to_db=None, force=False):
                     if row.get("rva") is None:
                         continue
                     current = row.get("bucket_now")
+                    # Downstream dispositions (dispose.py / label_slots.py) are not
+                    # the classifier's to overwrite, even with --force.
+                    if current in DISPOSITION_BUCKETS:
+                        continue
                     if not force and current not in (None, "", "unknown"):
                         if current != bucket:
                             continue  # a differing bucket is history; keep it
@@ -401,6 +410,16 @@ def classify(rows, host_strings, apply_to_db=None, force=False):
                             updates,
                         )
                     written += len(updates)
+        finally:
+            conn.close()
+        # The histogram above counts *rule assignments*; downstream dispositions
+        # (dispose.py / label_slots.py) change the stored buckets. Print the DB.
+        conn = registry.connect(apply_to_db)
+        try:
+            print("db bucket histogram (authoritative, after dispositions):")
+            for b, n in conn.execute(
+                    "SELECT bucket, COUNT(*) FROM function GROUP BY bucket ORDER BY 2 DESC"):
+                print("  %-24s %d" % (b, n))
         finally:
             conn.close()
 

@@ -55,7 +55,13 @@ Structural labels (2026-10-26): [ACU-RE-0048](findings/ACU-RE-0048-structural-sl
 60,204 table members `acu_fpt_<table>::virtual_0x<offset>` (hypothesis), so **60,236 of 215,317
 functions (28.0 %) now carry a name** — 32 semantic, 60,204 structural. That is the mechanical
 ceiling: the remaining 155,081 need per-function judgement (7,794 string-anchored, 104,973
-read-bound, 33,105 unreferenced, 6,279 thunks, 2,823 non-functions). Nothing in the binary is named: 208,890 `sub_*`, 6,349 `nullsub_*`,
+read-bound, 33,105 unreferenced, 6,279 thunks, 2,823 non-functions).
+
+Naming batch 3 (2026-10-26): [ACU-RE-0049](findings/ACU-RE-0049-naming-batch3-movement-contexts-and-libraries.md) adds 20 names. The
+animation state space turns out to be partitioned by movement context — parkour 68, ride 48, swim
+37, ledge 32 exit states around the global 602-case map; `0x21a3e10` declares the view's culling/
+split/reflection pass nodes; and three third-party libraries are statically linked and now named:
+OpenSSL, libcurl and SQLite (`sqlite3Pragma`, 612 blocks). 52 functions carry semantic names. Nothing in the binary is named: 208,890 `sub_*`, 6,349 `nullsub_*`,
 8 others.
 
 Latest (2026-10-22, corpus binding): **the mapped corpus is bound to this installed
