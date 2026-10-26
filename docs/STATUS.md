@@ -49,7 +49,13 @@ Disposition pass (2026-10-25): [ACU-RE-0047](findings/ACU-RE-0047-disposition-pa
 function-pointer tables — 21,465 tables, 248,502 slots, 63,146 function-start targets — and disposes of
 47.1 % of the unknown bucket with computed evidence: 60,204 `fptr_table_member` and 33,105
 `unreferenced_anonymous`. `unknown` falls 198,282 → **104,973**; named stays 32, because a slot
-name needs a proven owner and the rest can only be named by reading them. Nothing in the binary is named: 208,890 `sub_*`, 6,349 `nullsub_*`,
+name needs a proven owner and the rest can only be named by reading them.
+
+Structural labels (2026-10-26): [ACU-RE-0048](findings/ACU-RE-0048-structural-slot-labels-and-the-mechanical-ceiling.md) names the
+60,204 table members `acu_fpt_<table>::virtual_0x<offset>` (hypothesis), so **60,236 of 215,317
+functions (28.0 %) now carry a name** — 32 semantic, 60,204 structural. That is the mechanical
+ceiling: the remaining 155,081 need per-function judgement (7,794 string-anchored, 104,973
+read-bound, 33,105 unreferenced, 6,279 thunks, 2,823 non-functions). Nothing in the binary is named: 208,890 `sub_*`, 6,349 `nullsub_*`,
 8 others.
 
 Latest (2026-10-22, corpus binding): **the mapped corpus is bound to this installed

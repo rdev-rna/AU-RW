@@ -51,6 +51,13 @@ into evidence-backed classes: 60,204 `fptr_table_member` and 33,105 `unreference
 `unknown` falls 198,282 → **104,973**. No function was named by that pass: a slot name needs a
 proven owner, and the remaining 104,973 can only be resolved by reading them.
 
+Mechanical ceiling: [ACU-RE-0048](findings/ACU-RE-0048-structural-slot-labels-and-the-mechanical-ceiling.md) adds
+**60,204 structural slot labels** (`acu_fpt_<table>::virtual_0x<offset>`, confidence `hypothesis`),
+raising named coverage to **60,236 of 215,317 (28.0 %)**. It also states the ceiling: the
+remaining 155,081 functions admit no further bulk derivation — 7,794 are string-anchored (30–50 h
+of judgement), 104,973 are read-bound (500+ h), 33,105 are unreferenced, 6,279 thunks, 2,823
+non-functions.
+
 Corpus identity: [ACU-RE-0031](findings/ACU-RE-0031-corpus-binary-identity.md) binds the
 mapped runtime image and the function export to installed `ACU.exe` by SHA-256, PE
 headers, `.rsrc` and `.tls`, and resolves the export against the binary's own unwind
@@ -122,6 +129,7 @@ Link bulky raw evidence in ignored `outputs/` with identity and reproduction ste
 | ACU-RE-0045 | [Shader interface: the deferred renderer's material schema](findings/ACU-RE-0045-shader-interface-material-schema.md) | RDEF of 685 shaders: 145 cbuffers, 519 resources — frame/pass/instance buffers, G-buffer channels, BRDF LUT, SSAO, GI cells; two CSVs |
 | ACU-RE-0046 | [Naming batch 2: world task graph, trigger validation, net decode, settings, UI, audio](findings/ACU-RE-0046-naming-batch2-world-and-services.md) | 8 names; W3 task-graph root + 2 registrars, W4 trigger validation, W14 net decoder + 267-key settings registry, W13 UI text table + CELP audio |
 | ACU-RE-0047 | [Disposition pass: 21,465 function-pointer tables and the limits of mechanical naming](findings/ACU-RE-0047-disposition-pass-and-naming-limits.md) | 248,502 slots / 63,146 targets; 60,204 `fptr_table_member` + 33,105 `unreferenced_anonymous`; unknown 198,282 → 104,973; states why the rest cannot be named mechanically |
+| ACU-RE-0048 | [Structural slot labels and the mechanical ceiling](findings/ACU-RE-0048-structural-slot-labels-and-the-mechanical-ceiling.md) | 60,204 `acu_fpt_<table>::virtual_0x<off>` labels (hypothesis); named 60,236 / 215,317 = 28.0 %; the remaining 155,081 and their cost |
 
 Humanoid extension: [ACU-RE-0014](findings/ACU-RE-0014-humanoid-skeleton.md)
 adds complete male/base payload reads and four modifier schemas; runtime solver
