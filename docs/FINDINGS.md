@@ -64,6 +64,12 @@ ride 48 / swim 37 / ledge 32 states around the global 602-case map), `0x21a3e10`
 culling/split/reflection pass nodes, and **OpenSSL, libcurl and SQLite are statically linked**
 (`X509_print_ex`, `Curl_http_connect`, `sqlite3Pragma`). 52 functions now carry semantic names.
 
+Naming batch 4: [ACU-RE-0050](findings/ACU-RE-0050-naming-batch4-frame-graph-complete.md) completes the
+frame task graph — all twelve declarators under `acu_world_build_task_graph` are named (anim
+skeleton, AI pre/update/after-update/after-physics, graphic FX, engine fight, UI update/after-
+update/after-physics) — and shows the four "animation handlers" are one 95-byte per-context
+exit-state **pop** routine instantiated four times. 65 functions carry semantic names.
+
 Corpus identity: [ACU-RE-0031](findings/ACU-RE-0031-corpus-binary-identity.md) binds the
 mapped runtime image and the function export to installed `ACU.exe` by SHA-256, PE
 headers, `.rsrc` and `.tls`, and resolves the export against the binary's own unwind
@@ -137,6 +143,7 @@ Link bulky raw evidence in ignored `outputs/` with identity and reproduction ste
 | ACU-RE-0047 | [Disposition pass: 21,465 function-pointer tables and the limits of mechanical naming](findings/ACU-RE-0047-disposition-pass-and-naming-limits.md) | 248,502 slots / 63,146 targets; 60,204 `fptr_table_member` + 33,105 `unreferenced_anonymous`; unknown 198,282 → 104,973; states why the rest cannot be named mechanically |
 | ACU-RE-0048 | [Structural slot labels and the mechanical ceiling](findings/ACU-RE-0048-structural-slot-labels-and-the-mechanical-ceiling.md) | 60,204 `acu_fpt_<table>::virtual_0x<off>` labels (hypothesis); named 60,236 / 215,317 = 28.0 %; the remaining 155,081 and their cost |
 | ACU-RE-0049 | [Naming batch 3: movement-context dispatchers, view task graph, embedded libraries](findings/ACU-RE-0049-naming-batch3-movement-contexts-and-libraries.md) | 20 names; 4 per-context animation dispatchers (parkour/ride/swim/ledge), view pass declarator, net protocol registry, `EResult::GetErrorName`, OpenSSL + libcurl + SQLite identified |
+| ACU-RE-0050 | [Naming batch 4: the twelve frame-graph declarators and the exit-state stack routine](findings/ACU-RE-0050-naming-batch4-frame-graph-complete.md) | 13 names; frame graph complete (12 declarators by phase), 4 pop routines are one 95-byte body, per-context stack slots +0x50/58/60/70 |
 
 Humanoid extension: [ACU-RE-0014](findings/ACU-RE-0014-humanoid-skeleton.md)
 adds complete male/base payload reads and four modifier schemas; runtime solver
