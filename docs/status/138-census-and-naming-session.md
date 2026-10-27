@@ -503,3 +503,27 @@ functions.jsonl sha256 aa0b9dcfcc6c5df65a4a9356a78cee9ce2d99cb4a6e309972d6b64cce
 `coverage --check` PASS (215382 / 105035 / bucket NULL 0 / confidence NULL 0); `unknown` moved only
 by drift (+1). The batch added 16 names, all out of the `game` bucket: its unnamed set fell
 `7,708 -> 7,692`.
+
+## Continuation (2026-10-26/27) — the hand-off was taken up
+
+The naming programme continued in four further batches after this journal was first written:
+ACU-RE-0051 (exit-state dispatch family, AI socket CRC tables, net message binders), 0052 (Club UI,
+online content tables, Havok member reflection), 0053 (engine module bootstrap; the four exit-pop
+helpers were renamed by slot — `acu_anim_exit_stack_pop_f050/f058/f060/f070`), 0054 (MiniUPnP and
+zlib found in the string-anchored set; exit-state family closed).
+
+State at the time of this note: **126 semantic names**, 215,382 functions, 60,208 structural slot
+labels, 6,266 thunk labels.
+
+The rewrite-facing inventory is now generated, not hand-maintained:
+[`docs/symbol_map.md`](../symbol_map.md) lists every semantic function by subsystem with its RVA,
+confidence, role and a one-line purpose, plus the data symbols; the machine-readable forms are
+`docs/references/acu-named-functions.csv`, `docs/references/acu-symbols.csv`, and
+`local/symbols/named-functions-all.csv` (all layers). Regenerate with
+`py -3 tools/symbols/symbol_map.py`.
+
+Notable additions for map building: `acu_map_parse_world_map_descriptor` (0x00f1ce00 — root keys
+`maps`/`districts`/`zones`/`icons`/`unfogged_*`), `acu_content_classify_name_tokens` (0x00f56da0),
+`acu_engine_register_modules` (0x024c36f0), `acu_graphic_register_world_update_tasks` (0x021a4a90),
+and the mesh/Havok pair `acu_mesh_build_vertex_streams` (0x02a68b00) /
+`acu_havok_register_hknpworldcinfo_members` (0x02a76fa0).
