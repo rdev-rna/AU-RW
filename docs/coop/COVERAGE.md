@@ -211,6 +211,12 @@ These are the "modern improvements" over ACU. Each one is a library requirement 
   - Unresolved float determinism is recorded, not assumed away.
 - **Backend boundary kept.** Record the Ubisoft backend, never decode it.
 
+## Plan for AC4Coop (2026-11-29)
+
+`docs/coop/AC4COOP_RE_PLAN.md` maps AC4Coop's open problems (guard perception, enemy identity and placement,
+combat with several players, objectives, naval, session) to ACU workstreams W1–W11, with live scenarios and an
+`ac4/` spec sheet per problem. Stride 1 is several players fighting the same guards.
+
 ## Priority from here (steer of 2026-11-16)
 
 Shared-world sync comes first, because it is the hard part. Systems follow. Every item listed is tracked in
