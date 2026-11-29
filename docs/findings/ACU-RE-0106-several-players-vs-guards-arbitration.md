@@ -2,7 +2,7 @@
 
 Date / investigator / related task: 2026-11-29 / Claude (Opus 5.5), static (IDA Hex-Rays) / #85, AC4Coop plan stride 1
 (`docs/coop/AC4COOP_RE_PLAN.md` W4.1–W4.3)
-State: partially established (static).
+State: established for ownership, capacity and duration (live, 2026-11-29); the rest is static.
 - Established:
   - an NPC must hold an attack ticket before it attacks;
   - ticket requests go to the owner of the conflict-loop director, which alone decides;
@@ -15,7 +15,7 @@ State: partially established (static).
   - what counts a released holder's cooldown down;
   - melee-lock release and aiming locks;
   - how the fight director's owner is chosen.
-  - Nothing here was observed live.
+  - Observations 1–6 were confirmed live on 2026-11-29 (section "Live run").
 
 ## Provenance
 
@@ -177,6 +177,44 @@ Modern improvements over ACU:
 - **Melee and aiming locks.** The release, aiming and "finished" handlers, and what entry byte `+69` means.
 - **The director's owner.** Who sends `FightDirectorMasterChanged_RFC` and `RFC_RequestLoadBalanceMigration`, and
   when.
+
+## Live run (2026-11-29, two games, DEFEND Danton)
+
+Setup:
+- the LAN testbed (`tools/coop_lan/README.md`): game A is the joiner, game B the host;
+- probe execution hooks on both games, logged with `gearwatch.py` (which now records all registers);
+- `regen.py` kept every body's life at max on the game that owns it, with data writes only. This kept Danton and the
+  guards alive, but not the players: they still went down, probably through the knock-out path (ACU-RE-0109);
+- `ticketsample.py` read the directors' pools, tickets and holders every 0.25 s.
+
+The outputs are ignored machine data in `local/coop/live-ac4-20261129/` (SHA-256 prefixes):
+- `s1_identity_tickets.jsonl` `0fb7da44e72f131a`;
+- `regen_fight.jsonl` `37457f59722aa331`;
+- `tickets.jsonl` `07a41751a133dbb4`.
+
+Results:
+1. **One director, owned by the host.**
+   - The director's Storm state (net object `+16` → `+56` → `+440` → `+56`) was 1 (replica) on the joiner and 0
+     (master) on the host.
+   - Both games enter the master handler `0x140A8C710`, always from the send routine (return `0x140A10C70`): 364
+     calls on the joiner, 409 on the host.
+   - Only the host passes the owner check. The dispatch `0x140A8C460` then ran on both games, entered from the
+     network-receive path (return `0x140A1768A`): 8 times on the joiner and 10 on the host.
+2. **Both games hold the same ticket table.** The samples show the same tickets and holders on each game: the grant
+   is applied everywhere, and only the decision is single-owner.
+3. **Pools and capacity.**
+   - The director has three pools, ids 1, 2 and 3. The overflow chance is 0 for pools 1 and 2 and 0.2 for pool 3.
+   - This fight used pool 1 only. Every pool-1 ticket had capacity 1: **one attacker per target at a time**.
+   - 7 distinct targets were seen on each game.
+4. **Duration and release.**
+   - Holder `+40` (seconds) varied between about 2.0 and 4.6 s (for example 2.01, 2.39, 3.24, 3.74, 4.16, 4.62).
+   - On release, `+44` became the duration × 1000 (3.6 s gave 3597 ms) and counted down. This matches observation 5.
+5. **Damage on the owner.** The `NetHumanIntention` damage executor `0x1407346F0` ran twice on the joiner, the owner
+   of the victim, entered from its message handler (return `0x1407346D2`). No game applied a hit to a body it does
+   not own.
+
+What this means for AC4: the host arbitrates attackers, one attacker per target in the common pool, with a random
+2–4.6 s window, and the grant is broadcast. Implement exactly that in `coop/core`'s `TicketArbiter`.
 
 ## Reproduction status
 

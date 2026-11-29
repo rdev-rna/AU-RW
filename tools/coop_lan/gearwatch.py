@@ -66,6 +66,7 @@ try:
                 rcx = int(regs[0], 16) if regs and isinstance(regs[0], str) else (regs[0] if regs else 0)
                 rdx = int(regs[1], 16) if regs and isinstance(regs[1], str) else (regs[1] if len(regs) > 1 else 0)
                 lab = e["label"]; rec = {"event": "hit", "pid": p, "label": lab, "tid": e["tid"], "rcx": hex(rcx), "rdx": hex(rdx),
+                                         "regs": [r if isinstance(r, str) else hex(r) for r in regs[:10]],
                                          "ret": e.get("return_address")}
                 try:
                     if lab == "ha_read" and len(b) >= 0xF0: rec["memento"] = ha_memento(b)
