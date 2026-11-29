@@ -59,16 +59,16 @@ python tools/coop_coverage_check.py --update-ledger docs/coop/COVERAGE.md --no-f
 
 | Criterion | Status |
 |---|---|
-| A. Items done (fields, handler, behaviour finding, verdict; port items traced) | 1.7% of 1116 |
-| A. messages (965) | fields 964, handler 965, behaviour 24, verdict 35, done 18 |
-| A. states (118) | fields 117, handler 117, behaviour 1, verdict 1, done 1 |
-| A. objects (33) | fields 0, handler 0, behaviour 0, verdict 0, done 0 |
-| A. Verdicts given | port 24, engine-local 2, diagnostic 10, acu-only 0 |
-| B. Cross-cutting gaps closed | 10 of 30 (33.3%) |
-| B. Easy-to-miss checklist closed | 0 of 16 (0.0%) |
-| C. Port systems with a live trace | 3 of 6 (50.0%): awareness, behaviour, combat, health, intention, player_data |
+| A. Items done (fields, handler, behaviour finding, verdict; port items traced) | 49.9% of 1116 |
+| A. messages (965) | fields 964, handler 965, behaviour 964, verdict 965, done 510 |
+| A. states (118) | fields 117, handler 117, behaviour 118, verdict 118, done 47 |
+| A. objects (33) | fields 0, handler 0, behaviour 33, verdict 33, done 0 |
+| A. Verdicts given | port 743, engine-local 40, diagnostic 12, acu-only 321 |
+| B. Cross-cutting gaps closed | 12 of 30 (40.0%) |
+| B. Easy-to-miss checklist closed | 14 of 16 (87.5%) |
+| C. Port systems with a live trace | 3 of 14 (21.4%): avatar, awareness, behaviour, combat, crowd, health, intention, interaction, mission, npc_ai, player_data, rift, target_health, world_objects |
 | D. Trace replay in coop/core / shadow mode | 0.0% / 0.0% |
-| E. Adapter calls with an ACU reference | 7 of 12 (58.3%); interface open |
+| E. Adapter calls with an ACU reference | 11 of 12 (91.7%); interface open |
 
 Complete: no. Errors: 0.
 
@@ -210,6 +210,39 @@ These are the "modern improvements" over ACU. Each one is a library requirement 
   - Seeded RNG, fixed ticks and recorded-trace replay.
   - Unresolved float determinism is recorded, not assumed away.
 - **Backend boundary kept.** Record the Ubisoft backend, never decode it.
+
+## Static sweep of 2026-11-29 (ACU-RE-0107 to 0117)
+
+Every inventory item now has a verdict, from one static sweep (corpus pseudocode and read-only IDA, nothing live).
+
+**Read this with care.**
+- The sweep was cut short to save usage. Many verdicts rest on the name, the payload and the role guard alone; their
+  notes say "unread" or "by family".
+- So "done" in the table above means "judged", not "behaviour confirmed".
+- Checklist items closed as "local" are inferences from absence: no networked class was found.
+
+| Finding | Topic | AC4 sheet |
+|---|---|---|
+| 0107 | Perception, awareness zones per player, `HumanReplica` overrides | `ac4/perception.md` |
+| 0108 | Fight director master, membership, fight JIP | `ac4/fight-lifecycle.md` |
+| 0109 | Health owner, the memento +1 offset, knock-out, revive, death | `ac4/health.md` |
+| 0110 | Replica-NPC rule, AI locks; `NetBehaviorAI` is player-only | `ac4/enemy-authority.md` |
+| 0111 | Player data, avatar skills, intentions, timestamps | `ac4/player.md` |
+| 0112 | Mission graph (Domino), objective coordinators, D-003 | `ac4/objectives.md` |
+| 0113 | Guard placement coordinators; identity = coordinator + wave + slot | `ac4/enemy-placement.md` |
+| 0114 | NPC creation, net ids (spawner id + slot), crowds, interaction | `ac4/enemy-identity.md` |
+| 0115 | Mounted weapons, vehicles, world objects, PvP, unit tests | `ac4/naval.md` |
+| 0116 | Join, version check, JIP channel, rates | `ac4/session.md`, `ac4/rates-and-time.md` |
+| 0117 | Easy-to-miss checklist, local versus networked | `ac4/checklist.md` |
+
+**Corrections to `message_handlers.json` (ACU-RE-0098), found in the sweep:**
+- `RFCSetReviveTimerStartNetTime` runs when the entity is *not* a replica (0109).
+- `AILockSettings` `AddOwner` and `RemoveOwner` are master-guarded through `sub_141C53E20` (0110).
+
+**Next:**
+- one batched live run, using the hooks listed in each finding;
+- reading the handlers marked "unread";
+- mapping each rule onto AC4 (`AC4BFSP.exe` IDB).
 
 ## Plan for AC4Coop (2026-11-29)
 
