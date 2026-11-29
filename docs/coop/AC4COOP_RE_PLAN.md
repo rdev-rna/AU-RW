@@ -343,6 +343,17 @@ fight, end to end.
 | 7 | W8, then W7 | Join, leave, rejoin, and budgets |
 | 8 | W9, W10, W11 | Naval patterns, the player remainder, the checklist |
 
+Progress (2026-11-29): stride 1 static is in ACU-RE-0106 and `ac4/combat.md`:
+- W4.1 damage route;
+- W4.2 tickets and melee locks.
+
+Still open in stride 1:
+- W4.3 director master;
+- W4.4 fight membership;
+- W2.2;
+- W1.1–W1.2;
+- the live run S4 + S7 + S8.
+
 Each stride ends with a finding, the verdicts, an AC4 spec sheet, the checker refresh, a commit and a push.
 
 **Live runs are batched.** One testbed launch should cover several scenarios, for example S1 + S5 + S7 + S11 in one

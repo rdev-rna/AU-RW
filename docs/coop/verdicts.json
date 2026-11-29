@@ -148,6 +148,64 @@
    ],
    "trace": "local/coop/gear-20261116/weapon.jsonl",
    "note": "draw replayed on the replica 31 ms later with the slot value"
+  },
+  "ConflictLoopDirector_RequestTicket_MasterMSG_NetProtocol": {
+   "verdict": "port",
+   "behaviour": [
+    "ACU-RE-0106"
+   ],
+   "note": "NPC asks the director's owner for an attack ticket on its target (mode 4); owner-only handler sub_140A8C710 applies the grant rule sub_140B22970 (per-target capacity, overflow roll) and draws a duration",
+   "trace": null
+  },
+  "ConflictLoopDirector_RequestTicket_DispatchMSG_NetProtocol": {
+   "verdict": "port",
+   "behaviour": [
+    "ACU-RE-0106"
+   ],
+   "note": "owner's grant; sub_140A8C460 gets or creates the target's ticket and adds the attacker as holder",
+   "trace": null
+  },
+  "ConflictLoopDirector_ReleaseTicket_MasterMSG_NetProtocol": {
+   "verdict": "port",
+   "behaviour": [
+    "ACU-RE-0106"
+   ],
+   "note": "release request to the owner (sub_140A8BDF0, owner guard), answered with ReleaseTicket_Dispatch",
+   "trace": null
+  },
+  "ConflictLoopDirector_ReleaseTicket_DispatchMSG_NetProtocol": {
+   "verdict": "port",
+   "behaviour": [
+    "ACU-RE-0106"
+   ],
+   "note": "sub_140B22E40: every active holder record of the attacker in the pool gets a cooldown (+44 = seconds +40 x 1000)",
+   "trace": null
+  },
+  "FightDirector_RequestFightTargetMeleeLock_RFCMSG_NetProtocol": {
+   "verdict": "port",
+   "behaviour": [
+    "ACU-RE-0106"
+   ],
+   "note": "fighter asks the fight director's owner to melee-lock a target; sub_1404B3270 writes the locker handle into the target entry (+232); last request wins",
+   "trace": null
+  },
+  "NetBehaviorAI_SendFightDamageEventToMasterMSG_NetProtocol": {
+   "verdict": "port",
+   "behaviour": [
+    "ACU-RE-0092",
+    "ACU-RE-0106"
+   ],
+   "note": "hit on a body another game owns is forwarded; owner-only handler rebuilds a FightDamageEvent (sub_140BDE710) and posts it to the victim",
+   "trace": null
+  },
+  "NetHumanIntention_SendFightDamageEventToMasterMSG_NetProtocol": {
+   "verdict": "port",
+   "behaviour": [
+    "ACU-RE-0092",
+    "ACU-RE-0106"
+   ],
+   "note": "hit on a body another game owns is forwarded; owner-only handler rebuilds a FightDamageEvent (sub_140BDE710) and posts it to the victim",
+   "trace": null
   }
  },
  "patterns": [
