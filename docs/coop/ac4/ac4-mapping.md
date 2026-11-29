@@ -53,7 +53,7 @@ Run this only on the game that owns the victim, and send the result back as a he
 
 ## P6 lead: `TargetableComponent`
 
-- Descriptor `0x2752BB8`, hash `0xB4347336`, size `0x5C`.
+- Descriptor `0x2752BD8` (the class-table entry referenced from `0x2750D00`; corrected by the AC4Coop session), hash `0xB4347336`, size `0x5C`.
 - Factory `0x48B970` → constructor `0x4885C0`, which sets the vtable to `0x1E455F8`. There is a second
   constructor or copy at `sub_4886C0`, and a clone at vtable slot 3 (`sub_48E530`).
 - **Check at runtime** whether the local player's component list (entity `+40`, count `+46`, the pattern used in
