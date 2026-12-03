@@ -34,6 +34,7 @@ AU = Path(r"C:\Users\Administrator\AU-RW")
 DICT = Path(r"D:\AC4-RE\ac4tweaker\hashes\Hashes.hl")
 CORPUS = Path(r"C:\Users\Administrator\acu-movement-rs\decomp_all")
 TYPES = AU / "local/acu-types-named-from-dict.json"
+FILE_LIST = AU / "local/acu-file-list.json"
 FINDINGS = AU / "docs/findings"
 STATUS = AU / "docs/status"
 
@@ -64,6 +65,13 @@ def load_types():
     for row in payload.get("named", []) + payload.get("unnamed", []):
         out[row["type_id"]] = {"names": row.get("names", []), "count": row["count"]}
     return out
+
+
+def load_file_list():
+    """AnvilToolkit's Unity.gfl, extracted by tools/acu_gfl_names.py: id -> name/type/cell."""
+    if not FILE_LIST.exists():
+        return {}
+    return json.loads(FILE_LIST.read_text(encoding="utf-8"))
 
 
 def classify(term):
@@ -150,8 +158,10 @@ def main():
 
     table = load_dictionary()
     types = load_types()
+    files = load_file_list()
     report["dictionary_entries"] = sum(len(v) for v in table.values())
     report["types_known"] = len(types)
+    report["named_resources"] = len(files)
 
     kind = report["kind"]
     if "type_id" in kind:
@@ -161,6 +171,7 @@ def main():
     if "file_id" in kind:
         fid = kind["file_id"]
         report["file_id"] = {"id": fid, "dictionary": table.get(fid[-8:], []),
+                             "resource": files.get(fid),
                              "paris": types.get(fid[-8:])}
     if "hash" in kind:
         h = kind["hash"]
