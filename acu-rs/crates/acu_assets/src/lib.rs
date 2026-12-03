@@ -6,6 +6,7 @@ pub mod catalog;
 pub mod control;
 pub mod forge;
 pub mod frame;
+pub mod frame_write;
 pub mod material;
 pub mod mesh;
 pub mod package;
