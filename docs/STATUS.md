@@ -1,5 +1,139 @@
 # Project status
 
+Programme hand-off: [HANDOFF-NAMING.md](HANDOFF-NAMING.md) (per-function naming programme) and session log
+[status/138-census-and-naming-session.md](status/138-census-and-naming-session.md).
+
+Census (2026-10-25, whole-binary baseline): **215,312 IDB functions, 90,641 strings,
+198,277 still unclassified (92.1 %), 2,823 reclassified as misdecoded data**
+([ACU-RE-0040](findings/ACU-RE-0040-whole-binary-census-p0.md), ledger
+[COVERAGE.md](COVERAGE.md)). The `.pdata` cross-check (263,663 unwind entries, both sides
+summing exactly) proves the IDB **misses at least 1,982 real function starts**, so the count is a
+lower bound and the hand-off's 215,244 is a stale sample of a drifting list (215,244 → 215,312 in
+one session: one deliberate define plus re-analysis). A re-export from the same saved DB is
+byte-identical, so a count difference always means the DB changed (ACU-RE-0043). Imports are
+`FF 15` calls through 15 foreign slots (no import table exists in the dump); the "descriptor
+table" at `0x4e9c800` is a `qword` pointer to the registry object at `0x4ea3810`, whose entry
+count is still unmeasured.
+
+First symbols (2026-10-25): the on-disk export directory gives the engine's own name
+**`scimitar_engine_win64_f.exe`** and **12 named functions**
+([ACU-RE-0041](findings/ACU-RE-0041-pe-export-surface-and-graphiclibfacade.md)) — the
+`scimitar::GraphicLibFacade` ctor/dtor/`operator=`/vftable plus `GetSP`, `GetBP`,
+`GetDataBufferSize`, `InitBufferSynchro`, `ReadData`, `WriteData`,
+`InstantiateGraphicLibFacade`. [ACU-RE-0042](findings/ACU-RE-0042-renderer-facade-implementation.md)
+adds the concrete implementation's object layout and `acu_engine_frame_loop`, and records that
+vtables are packed back-to-back here and engine classes carry no RTTI.
+[ACU-RE-0043](findings/ACU-RE-0043-string-anchored-naming-batch1.md) adds ten more from string
+literals: a 799-technique shader registry (W7), the 602-case animation exit-state switch with 946
+callers (W10), a 171-message net encoder and user-storage dispatcher (W14), frame-graph
+registration and a profiler table (W3), and two libcurl routines showing HTTP is statically
+linked. 208,931 functions remain anonymous; 11,047 reference strings and are the next targets.
+
+Enumerable tables (2026-10-25): [ACU-RE-0044](findings/ACU-RE-0044-enumerable-tables-dxbc-and-anim-states.md) extracts the
+first usable data oracles — the technique registry's **901 DXBC shaders (685 distinct, 4.9 MB)**
+across six stages (pixel 557, vertex 176, compute 153, geometry 11, hull 2, domain 2) plus 51
+code-pointer techniques, and three animation state enums (**602 / 98 / 96**, ids contiguous
+from 1, no gaps) — committed as CSV under `docs/references/`.
+
+Shader interface (2026-10-25): [ACU-RE-0045](findings/ACU-RE-0045-shader-interface-material-schema.md) decodes the `RDEF`
+reflection chunk of all 685 distinct shaders — **145 cbuffer names and 519 resource names**. The
+engine uses a frame/pass/instance split (`cb_g_Frame`, `cb_g_Pass`, `cb_g_CInstance`), a packed
+G-buffer (`t_Albedo`, `t_Normals`, `t_SpecularReflectance`, `t_MiscProps`, `t_DepthSurface`) read
+by deferred sun-light passes with `t_BRDFLUT`, `t_SSAO` and projector shadows, plus `g_WorldGICells`
+and `g_IndoorGIVolumes`. That is the rewrite's material schema, read from the game's own shaders.
+
+Naming batch 2 (2026-10-25): [ACU-RE-0046](findings/ACU-RE-0046-naming-batch2-world-and-services.md) adds eight names and closes
+the W3 entry chain — `acu_world_build_task_graph` (188 B) calls twelve declarators and commits
+them through `acu_task_register_frame_graph`. It also pairs the net encoder with a decoder, finds
+a 267-key settings registry and the 269-entry UI text table, and identifies a CELP speech decoder
+(hypothesis). 32 functions named.
+
+Disposition pass (2026-10-25): [ACU-RE-0047](findings/ACU-RE-0047-disposition-pass-and-naming-limits.md) sweeps the image for
+function-pointer tables — 21,465 tables, 248,502 slots, 63,146 function-start targets — and disposes of
+47.1 % of the unknown bucket with computed evidence: 60,204 `fptr_table_member` and 33,105
+`unreferenced_anonymous`. `unknown` falls 198,282 → **104,973**; named stays 32, because a slot
+name needs a proven owner and the rest can only be named by reading them.
+
+Structural labels (2026-10-26): [ACU-RE-0048](findings/ACU-RE-0048-structural-slot-labels-and-the-mechanical-ceiling.md) names the
+60,204 table members `acu_fpt_<table>::virtual_0x<offset>` (hypothesis), so **60,236 of 215,317
+functions (28.0 %) now carry a name** — 32 semantic, 60,204 structural. That is the mechanical
+ceiling: the remaining 155,081 need per-function judgement (7,794 string-anchored, 104,973
+read-bound, 33,105 unreferenced, 6,279 thunks, 2,823 non-functions).
+
+Naming batch 3 (2026-10-26): [ACU-RE-0049](findings/ACU-RE-0049-naming-batch3-movement-contexts-and-libraries.md) adds 20 names. The
+animation state space turns out to be partitioned by movement context — parkour 68, ride 48, swim
+37, ledge 32 exit states around the global 602-case map; `0x21a3e10` declares the view's culling/
+split/reflection pass nodes; and three third-party libraries are statically linked and now named:
+OpenSSL, libcurl and SQLite (`sqlite3Pragma`, 612 blocks). 52 functions carry semantic names. Nothing in the binary is named: 208,890 `sub_*`, 6,349 `nullsub_*`,
+8 others.
+
+Naming batch 5 (2026-10-26): [ACU-RE-0051](findings/ACU-RE-0051-naming-batch5-exit-dispatch-and-ai-socket-hashes.md) adds 17 names —
+the exit-state dispatcher family is complete (lockpick 31 states, haystack 29, ride actions 30,
+all inferred to funnel into one indexed pop), the net message-slot binders, and 50 AI socket names whose
+ids are **CRC32** (`0x2759cf0`, seed `0xFFFFFFFF`) over `AI_Pos_00..24` / `AI_Rot_00..24`. Review
+caught a duplicate `ride` dispatcher (`0x1372280` states vs `0x1372db0` actions). **82 functions
+carry semantic names** (66,556 named in total); `unknown` unchanged at 105,012. Counts valid for
+IDB sha256 `3daa7cf8...7506` and functions.jsonl sha256 `8c1e2a5e...3ea0c7`.
+
+Naming batch 6 (2026-10-26): [ACU-RE-0052](findings/ACU-RE-0052-naming-batch6-club-ui-online-content-and-havok-reflection.md) adds 14 names — the
+Club UI pair (`0x8bced0` is a real constructor; its table builder `0x8bbde0` is *inferred* to be a
+method of the same class, ownership unproven because the engine classes carry no RTTI), the
+online-service init cluster (action/reward ids, the environment table, 31 ULC entitlements) whose
+sole recorded caller is reader-identified as `sub_24C36F0` and is the next target, the matchmaking V1 method dispatcher, and three data
+oracles for the rewrite: Havok registering its own member names (`hknpWorldCinfo`, 28 entries at
+40 B stride — end address unreconciled, U1), the vertex-stream decoder (channel width → array type, `byteOffset = 4*n`) with
+`CM_GLOBAL`/`CM_LOCAL_4`/`CM_LOCAL_2`. A three-way "zero callers" taxonomy — `lea`/tail-thunk in
+an unanalysed region, tail jump from real code, no reference anywhere in this IDB (no call xref,
+no `lea`, no stored pointer) — shows `dispose.py`'s
+`unreferenced_anonymous` needs all three negative checks. A **debug cheat menu** (`0xea52a0`,
+54 string literals from which the entries are built: "Nuke Enemies", "Spawn Debug Horse", "God Mode :") ships in the exe; its enabling gate
+is unknown and no reachability is claimed. **96 functions carry semantic names** (66,570 named in
+total, 7 corroborated / 7 observed, 0 hypothesis this batch); `unknown` 105,030 is drift from
+215,358 → 215,377 functions, not disposal. Counts valid for IDB sha256 `c52df8d8...b7465` and
+functions.jsonl sha256 `40c2c2ac...5e8a3`.
+
+Naming batch 7 (2026-10-26): [ACU-RE-0053](findings/ACU-RE-0053-naming-batch7-module-bootstrap-and-exit-pop-correction.md) adds 14 names and
+**renames 4**, and the correction leads. ACU-RE-0050's `acu_anim_exit_state_pop_{ledge,parkour,swim,ride}`
+were inferred from their callers and are wrong: a caller census plus a byte diff shows the bodies are
+byte-identical except five displacement bytes, the "context" fields are `rcx`-relative object members,
+and there are **six** instances, not four (`0x163a9b0` alone is reached by lockpick, ledge, haystack,
+wall/slope, ride/melee and locomotion). Renamed `acu_anim_exit_stack_pop_f038/f050/f058/f060/f068/f070`,
+which also resolves ACU-RE-0051 U1 - the pop path **is** shared - and corrects its "index argument"
+reading (the body reads only `rcx`). The exit-state dispatch family is complete enough to state (12
+dispatchers, one generated template); the engine module bootstrap `0x24c36f0` (29 steps, 22
+create-or-find, 35 callees) is named but is **per-context**, reached through vtable `0x3604f60+0x68` -
+not a process-wide initialiser, and the reported byte-write into code does not verify. The Club UI
+vtable hypothesis is falsified (no slot of `0x2ee6390` is `0x8bbde0`; the run is three 18-slot blocks,
+each ending in a null, which refines rather than overturns the packed-vtable trap). Havok stride
+settled: first gap 0x30 then 0x28, end `0x526bfc0` (batch 6's `0x526bfb8` was wrong). The zero-caller
+rule needs a fourth check: a bare 4-byte RVA in a data table is a plausible reference. **110 functions
+carry semantic names** (66,584 named; 7 observed / 4 corroborated / 3 hypothesis this batch); `unknown`
+105,034 is drift from 215,377 -> 215,381 functions. Counts valid for the census-copy IDB sha256
+`99d3fd19...937947e5` and functions.jsonl sha256 `5dd05f7f...ce817`.
+
+Naming batch 8 (2026-10-26): [ACU-RE-0054](findings/ACU-RE-0054-naming-batch8-third-party-clusters-and-exit-state-completion.md) adds 16 names, and its lead
+changes how the remaining backlog should be read. The tight `0x25b0000-0x25bffff` family is very
+likely the bundled **MiniUPnP** stack - `miniwget.c` header/body reader (`0x25baa20`), the
+`upnpcommands.c` `AddPortMapping` / `GetGenericPortMappingEntry` clients (`0x25b9730`, `0x25b9b90`)
+and an IGD dump (`0x25ba890`) - plus a **zlib** inflate engine (`0x25be650`) behind a 372 B buffer
+driver, rather than ACU code (identification from path literals and SOAP action names; no upstream
+symbol match). No upstream symbol was imported: these are behaviour names at `observed`. Measured:
+of 7,692 unnamed `bucket='game'` rows, 755 sit in the contiguous `0x2c00000-0x2c9ffff`
+OpenSSL/libcurl block and 22 in the MiniUPnP range, so **777 = 10.1 %** of the string-anchored
+backlog sits in code that is very likely a statically linked dependency the
+`rule.game_string_anchor` candidate rule cannot distinguish from ACU code; nothing was re-bucketed.
+The exit-state family is closed by the generic pop dispatcher `0x168cd00` (14 cases, every case calls
+`acu_anim_exit_stack_pop_f050`, 23 callers) and `acu_climb_exit_state_dispatch` `0x1724070`. The
+zero-caller find is `0x6e6390` (16.5 KB, 0 callers, reached by 14 `lea r8` references, seven at a 0x120
+stride in `0x6837d0-0x6847c0`): a per-message field applier, named `corroborated` on ~2 % of its body.
+`0x16e2e60` is verified as the `+0x68/+0x72` pop body with one caller (`0x1724070`) and has a row
+awaiting the name `acu_anim_exit_stack_pop_f068`. Machinery: `apply_names.py` writes the proposals'
+`subsystem` verbatim, so path-style values returned after a DB normalisation until the proposals
+themselves were fixed - **proposals must carry W-ids**. **126 functions carry semantic names** (66,600
+named; 12 observed / 2 corroborated / 2 hypothesis this batch); `unknown` 105,035 is drift from
+215,381 -> 215,382 functions. Counts valid for the census-copy IDB sha256 `5736b0d7...f26b38` and
+functions.jsonl sha256 `aa0b9dcf...dddaea`.
+
 Latest (2026-10-22, corpus binding): **the mapped corpus is bound to this installed
 build by headers and resources; code identity is unavailable and unverified**
 ([ACU-RE-0031](findings/ACU-RE-0031-corpus-binary-identity.md), ACU-003 done, #33).
